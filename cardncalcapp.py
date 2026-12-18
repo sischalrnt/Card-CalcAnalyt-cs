@@ -627,7 +627,6 @@ def render_celebration_banner(title_txt: str, subtitle_txt: str):
     """
     components.html(html_code, height=118)
 
-
 def render_flip_card(card: dict):
     """Render kartu Flashcard 3D flip mulus di dalam Streamlit."""
     q = html.escape(card["question"])
@@ -655,7 +654,7 @@ def render_flip_card(card: dict):
         grid-column:1; grid-row:1;
         backface-visibility:hidden; -webkit-backface-visibility:hidden;
         background:#FFFFFF; border:1.5px solid #FECACA; border-radius:18px;
-        padding:24px; min-height:290px; box-sizing:border-box;
+        padding:22px; min-height:290px; box-sizing:border-box;
         display:flex; flex-direction:column; justify-content:space-between;
         box-shadow: 0 2px 10px rgba(220,38,38,0.06);
       }}
@@ -664,13 +663,22 @@ def render_flip_card(card: dict):
       .meta {{ font-size:12px; color:#991B1B; }}
       .meta span {{ color:#DC2626; font-weight:700; }}
       .q-text {{ font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; color:#7F1D1D; line-height:1.35; margin:16px 0; }}
+      .ans-text {{ font-size:14px; color:#7F1D1D; line-height:1.5; margin-top:8px; }}
       .hint-box {{ display:none; background:#FEF2F2; border:1px solid #FECACA; padding:10px 12px; border-radius:10px; font-size:13px; color:#991B1B; margin-top:8px; }}
       .btn-hint {{ background:#FEF2F2; border:none; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; color:#B91C1C; cursor:pointer; }}
       .formula-box {{ background:#FFF5F5; border:1px solid #FECACA; border-radius:12px; padding:10px 14px; margin:10px 0; }}
       .formula-val {{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:#B91C1C; font-weight:600; }}
       .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }}
       .mini {{ background:#FFF5F5; border-radius:10px; padding:10px; font-size:12px; color:#7F1D1D; line-height:1.45; }}
-      @media (max-width:600px) {{ .grid2 {{ grid-template-columns:1fr; }} }}
+      @media (max-width:600px) {{
+        .face {{ padding:16px; min-height:260px; }}
+        .q-text {{ font-size:18px; margin:12px 0; }}
+        .ans-text {{ font-size:13px; line-height:1.45; margin-top:6px; }}
+        .formula-box {{ padding:8px 10px; margin:8px 0; }}
+        .formula-val {{ font-size:12px; }}
+        .grid2 {{ grid-template-columns:1fr; gap:7px; margin-top:6px; }}
+        .mini {{ padding:8px 10px; font-size:11.5px; line-height:1.4; }}
+      }}
     </style>
     <div class="scene">
       <div id="fc" class="card" onclick="this.classList.toggle('flipped')">
@@ -687,7 +695,7 @@ def render_flip_card(card: dict):
         </div>
         <div class="face back">
           <div class="meta"><span style="color:#059669;">Pembahasan Analitik</span> · {topic}</div>
-          <div style="font-size:14px;color:#7F1D1D;line-height:1.55;margin-top:8px;">{a}</div>
+          <div class="ans-text">{a}</div>
           <div class="formula-box">
             <div style="font-size:11px;color:#991B1B;margin-bottom:3px;">Persamaan Kunci</div>
             <div class="formula-val">{f}</div>
@@ -700,7 +708,8 @@ def render_flip_card(card: dict):
       </div>
     </div>
     """
-    components.html(html_code, height=390)
+    components.html(html_code, height=490, scrolling=True)
+
 
 
 # ==============================================================================
