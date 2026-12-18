@@ -523,3 +523,585 @@ INDICATOR_DATA = [
     {"Indikator": "Bromtimol Biru", "Trayek pH": "6.0 – 7.6", "Warna Asam": "Kuning", "Warna Basa": "Biru", "low": 6.0, "high": 7.6, "acid_hex": "#EAB308", "base_hex": "#0284C7"},
     {"Indikator": "Fenolftalein (PP)", "Trayek pH": "8.2 – 10.0", "Warna Asam": "Tak Berwarna", "Warna Basa": "Magenta", "low": 8.2, "high": 10.0, "acid_hex": "#E7E5E4", "base_hex": "#DB2777"},
 ]
+# ==============================================================================
+# INISIALISASI SESSION STATE
+# ==============================================================================
+if "custom_cards" not in st.session_state:
+    st.session_state.custom_cards = []
+if "mastery" not in st.session_state:
+    st.session_state.mastery = {}
+if "card_idx" not in st.session_state:
+    st.session_state.card_idx = 0
+if "calc_history" not in st.session_state:
+    st.session_state.calc_history = []
+if "quiz_idx" not in st.session_state:
+    st.session_state.quiz_idx = 0
+if "quiz_score" not in st.session_state:
+    st.session_state.quiz_score = 0
+if "quiz_answered" not in st.session_state:
+    st.session_state.quiz_answered = None
+if "celebration" not in st.session_state:
+    st.session_state.celebration = None
+
+# ==============================================================================
+# FUNGSI PERHITUNGAN KIMIA ANALITIK
+# ==============================================================================
+def calc_titration_ph(mode: str, ca: float, va: float, cb: float, vb: float, pka: float) -> float:
+    kw = 1e-14
+    vt = va + vb
+    if vt <= 0:
+        return 7.0
+    c_a = (ca * va) / vt
+    c_t = (cb * vb) / vt
+    k_w = 10 ** (-pka)
+
+    def balance(ph: float) -> float:
+        h = 10 ** (-ph)
+        oh = kw / h
+        if mode == "Asam Kuat + Basa Kuat":
+            return c_t + h - c_a - oh
+        elif mode == "Asam Lemah + Basa Kuat":
+            a_minus = (c_a * k_w) / (k_w + h)
+            return c_t + h - a_minus - oh
+        else:
+            bh_plus = (c_a * k_w) / (k_w + oh)
+            return bh_plus + h - c_t - oh
+
+    low, high = 0.0, 14.0
+    for _ in range(55):
+        mid = (low + high) / 2.0
+        if balance(mid) > 0:
+            low = mid
+        else:
+            high = mid
+    return (low + high) / 2.0
+
+
+def render_celebration_banner(title_txt: str, subtitle_txt: str):
+    """Animasi selebrasi Si NanoLabu saat flashcard dikuasai atau kuis selesai."""
+    t_esc = html.escape(title_txt)
+    s_esc = html.escape(subtitle_txt)
+    html_code = f"""
+    <div style="display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FFF5F5 0%,#FFF7ED 100%);border:2px solid #FCA5A5;border-radius:18px;padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box;animation:popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);">
+      <style>
+        @keyframes popIn {{ 0%{{opacity:0;transform:scale(0.92) translateY(8px)}} 100%{{opacity:1;transform:scale(1) translateY(0)}} }}
+        @keyframes labJump {{ 0%,100%{{transform:translateY(0) rotate(-4deg)}} 50%{{transform:translateY(-8px) rotate(4deg)}} }}
+        @keyframes blink {{ 0%,90%,100%{{transform:scaleY(1)}} 95%{{transform:scaleY(0.1)}} }}
+        @keyframes wave {{ 0%,100%{{transform:translateX(-4px)}} 50%{{transform:translateX(4px)}} }}
+        @keyframes bubble {{ 0%{{transform:translateY(10px) scale(0.6);opacity:0}} 40%{{opacity:1}} 100%{{transform:translateY(-22px) scale(1.15);opacity:0}} }}
+        .flask-party {{ animation: labJump 1.4s ease-in-out infinite; flex-shrink:0; }}
+        .eyes {{ transform-box:fill-box; transform-origin:center; animation: blink 3.2s ease-in-out infinite; }}
+        .liq {{ animation: wave 1.6s ease-in-out infinite; }}
+        .b1 {{ animation: bubble 1.5s ease-in infinite; }}
+        .b2 {{ animation: bubble 2.0s ease-in 0.5s infinite; }}
+      </style>
+      <div class="flask-party">
+        <svg width="66" height="66" viewBox="0 0 88 88">
+          <defs><clipPath id="fc2"><path d="M35 16 L53 16 L53 31 L69 60 C71 65 67 71 61 71 L27 71 C21 71 17 65 19 60 L35 31 Z"/></clipPath></defs>
+          <circle cx="38" cy="24" r="2.6" fill="#DC2626" class="b1"/>
+          <circle cx="50" cy="21" r="2.2" fill="#F97316" class="b2"/>
+          <g clip-path="url(#fc2)">
+            <g class="liq">
+              <rect x="8" y="42" width="72" height="36" fill="#EF4444"/>
+              <path d="M8 42 Q 26 36, 44 42 T 80 42 L80 49 L8 49 Z" fill="#F97316"/>
+            </g>
+          </g>
+          <path d="M35 16 L53 16 L53 31 L69 60 C71 65 67 71 61 71 L27 71 C21 71 17 65 19 60 L35 31 Z" fill="none" stroke="#B91C1C" stroke-width="2.8"/>
+          <rect x="32" y="12" width="24" height="5" rx="2.5" fill="#B91C1C"/>
+          <g class="eyes">
+            <circle cx="37" cy="52" r="2.4" fill="#1C1917"/>
+            <circle cx="51" cy="52" r="2.4" fill="#1C1917"/>
+          </g>
+          <path d="M39.5 55 Q 44 61, 48.5 55" fill="none" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:15px;font-weight:700;color:#B91C1C;margin-bottom:3px;">{t_esc}</div>
+        <div style="font-size:13px;color:#7F1D1D;line-height:1.45;">{s_esc}</div>
+      </div>
+    </div>
+    """
+    components.html(html_code, height=118)
+
+
+def render_flip_card(card: dict):
+    """Render kartu Flashcard 3D flip mulus di dalam Streamlit."""
+    q = html.escape(card["question"])
+    h = html.escape(card["hint"])
+    a = html.escape(card["answer"])
+    f = html.escape(card["formula"])
+    ex = html.escape(card["example"])
+    tip = html.escape(card["labTip"])
+    topic = html.escape(card["topicLabel"])
+    diff = html.escape(card["difficulty"])
+
+    html_code = f"""
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+      body {{ margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:transparent; }}
+      .scene {{ perspective:1400px; width:100%; }}
+      .card {{
+        display:grid; grid-template-columns:1fr;
+        transform-style:preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        cursor:pointer;
+      }}
+      .card.flipped {{ transform: rotateY(180deg); }}
+      .face {{
+        grid-column:1; grid-row:1;
+        backface-visibility:hidden; -webkit-backface-visibility:hidden;
+        background:#FFFFFF; border:1.5px solid #FECACA; border-radius:18px;
+        padding:22px; min-height:340px; box-sizing:border-box;
+        display:flex; flex-direction:column; justify-content:space-between;
+        box-shadow: 0 2px 10px rgba(220,38,38,0.06);
+      }}
+      .front {{ transform: rotateY(0deg) translateZ(1px); }}
+      .back {{ transform: rotateY(180deg) translateZ(1px); border-color:#EF4444; border-width:2px; }}
+      .meta {{ font-size:12px; color:#991B1B; }}
+      .meta span {{ color:#DC2626; font-weight:700; }}
+      .q-text {{ font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; color:#7F1D1D; line-height:1.35; margin:16px 0; }}
+      .ans-text {{ font-size:14px; color:#7F1D1D; line-height:1.5; margin-top:8px; }}
+      .hint-box {{ display:none; background:#FEF2F2; border:1px solid #FECACA; padding:10px 12px; border-radius:10px; font-size:13px; color:#991B1B; margin-top:8px; }}
+      .btn-hint {{ background:#FEF2F2; border:none; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; color:#B91C1C; cursor:pointer; }}
+      .formula-box {{ background:#FFF5F5; border:1px solid #FECACA; border-radius:12px; padding:10px 14px; margin:10px 0; }}
+      .formula-val {{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:#B91C1C; font-weight:600; }}
+      .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }}
+      .mini {{ background:#FFF5F5; border-radius:10px; padding:10px; font-size:12px; color:#7F1D1D; line-height:1.45; }}
+      @media (max-width:600px) {{ .grid2 {{ grid-template-columns:1fr; }} .face {{ padding:16px; }} }}
+    </style>
+    <div class="scene">
+      <div id="fc" class="card" onclick="this.classList.toggle('flipped')">
+        <div class="face front">
+          <div class="meta"><span>{topic}</span> · Tingkat {diff}</div>
+          <div>
+            <div class="q-text">{q}</div>
+            <div id="hintBox" class="hint-box" onclick="event.stopPropagation()"><b>Petunjuk:</b> {h}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #FEE2E2;padding-top:12px;">
+            <button class="btn-hint" onclick="event.stopPropagation(); const b=document.getElementById('hintBox'); b.style.display=(b.style.display==='block'?'none':'block');">💡 Intip Petunjuk</button>
+            <span style="font-size:12px;color:#DC2626;font-weight:600;">Klik kartu untuk membalik ↻</span>
+          </div>
+        </div>
+        <div class="face back">
+          <div class="meta"><span style="color:#059669;">Pembahasan Analitik</span> · {topic}</div>
+          <div class="ans-text">{a}</div>
+          <div class="formula-box">
+            <div style="font-size:11px;color:#991B1B;margin-bottom:3px;">Persamaan Kunci</div>
+            <div class="formula-val">{f}</div>
+          </div>
+          <div class="grid2">
+            <div class="mini"><b>Contoh Hitungan:</b><br>{ex}</div>
+            <div class="mini"><b>Catatan Praktikum:</b><br>{tip}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    """
+    components.html(html_code, height=420, scrolling=True)
+
+
+# ==============================================================================
+# SIDEBAR: TUJUAN APLIKASI & PILIHAN TOPIK
+# ==============================================================================
+all_cards = st.session_state.custom_cards + DEFAULT_FLASHCARDS
+mastered_count = sum(1 for c in all_cards if st.session_state.mastery.get(c["id"]) == "mastered")
+
+with st.sidebar:
+    st.markdown("### 🧪 Card & Calc analyt!cs")
+    st.caption("Prodi Nanoteknologi Pangan · Kimia Analitik")
+    st.markdown(
+        "**Dasar & Tujuan Aplikasi:**\n"
+        "Membantu mahasiswa memahami konsep kimia analitik, perhitungan larutan, "
+        "titrimetri & kurva titrasi, hingga gravimetri secara interaktif."
+    )
+    st.divider()
+    topic_choice = st.radio(
+        "🎯 Pilihan Topik Belajar",
+        options=["all"] + list(TOPIC_LABELS.keys()),
+        format_func=lambda k: "Semua Topik" if k == "all" else TOPIC_LABELS[k],
+        key="sidebar_topic",
+    )
+
+# ==============================================================================
+# HEADER & BAR PROGRES + RESET DI ATAS (DI LUAR SIDEBAR)
+# ==============================================================================
+st.title("Card & Calc analyt!cs")
+st.caption("Media pembelajaran interaktif Kimia Analitik · Prodi Nanoteknologi Pangan dengan flashcard 3D, kalkulator lab, simulator titrasi, kuis, dan tabel referensi.")
+
+bar_prog, bar_reset = st.columns([3.5, 1.2])
+with bar_prog:
+    st.progress(mastered_count / len(all_cards) if all_cards else 0.0)
+    st.caption(f"Progres Belajar: **{mastered_count} / {len(all_cards)}** kartu sudah dikuasai")
+with bar_reset:
+    if st.button("🔄 Reset Progres Belajar", use_container_width=True):
+        st.session_state.mastery = {}
+        st.session_state.card_idx = 0
+        st.session_state.celebration = None
+        st.rerun()
+
+tab_fc, tab_calc, tab_quiz, tab_ref = st.tabs(
+    ["🃏 Flashcard Konsep", "🧮 Kalkulator & Simulator Lab", "📝 Kuis Analitik", "📚 Referensi Lab"]
+)
+
+# ==============================================================================
+# TAB 1: FLASHCARD INTERAKTIF
+# ==============================================================================
+with tab_fc:
+    col_f1, col_f2 = st.columns([1.4, 1.6])
+    with col_f1:
+        active_topic_label = "Semua Topik" if topic_choice == "all" else TOPIC_LABELS[topic_choice]
+        st.markdown(f"**Topik Aktif (dari Sidebar):** `{active_topic_label}`")
+    with col_f2:
+        search_q = st.text_input("Cari istilah / rumus", placeholder="Contoh: kurkumin, pKa, titrimetri...")
+
+    filtered_cards = [
+        c for c in all_cards
+        if (topic_choice == "all" or c["topic"] == topic_choice)
+        and (
+            not search_q.strip()
+            or search_q.lower() in (c["question"] + c["answer"] + c["formula"]).lower()
+        )
+    ]
+
+    if st.session_state.celebration is not None:
+        c_title, c_sub = st.session_state.celebration
+        render_celebration_banner(c_title, c_sub)
+
+    if not filtered_cards:
+        st.info("Tidak ada kartu yang cocok dengan filter saat ini.")
+    else:
+        st.session_state.card_idx = min(st.session_state.card_idx, len(filtered_cards) - 1)
+        curr = filtered_cards[st.session_state.card_idx]
+        status_now = st.session_state.mastery.get(curr["id"], "new")
+
+        st.caption(f"Kartu {st.session_state.card_idx + 1} dari {len(filtered_cards)} · Status: **{status_now.upper()}**")
+        render_flip_card(curr)
+
+        c1, c2, c3, c4, c5 = st.columns(5)
+        with c1:
+            if st.button("⬅️ Sebelumnya", use_container_width=True):
+                st.session_state.celebration = None
+                st.session_state.card_idx = (st.session_state.card_idx - 1) % len(filtered_cards)
+                st.rerun()
+        with c2:
+            if st.button("➡️ Berikutnya", use_container_width=True):
+                st.session_state.celebration = None
+                st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
+                st.rerun()
+        with c3:
+            if st.button("🔀 Acak", use_container_width=True):
+                st.session_state.celebration = None
+                st.session_state.card_idx = random.randint(0, len(filtered_cards) - 1)
+                st.rerun()
+        with c4:
+            if st.button("🟠 Perlu Ulang", use_container_width=True):
+                st.session_state.celebration = None
+                st.session_state.mastery[curr["id"]] = "learning"
+                st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
+                st.rerun()
+        with c5:
+            if st.button("✅ Sudah Paham", type="primary", use_container_width=True):
+                st.session_state.mastery[curr["id"]] = "mastered"
+                new_mastered = sum(1 for c in all_cards if st.session_state.mastery.get(c["id"]) == "mastered")
+                if new_mastered == len(all_cards):
+                    st.session_state.celebration = (
+                        "🎉 Luar Biasa! Semua Flashcard Sudah Dikuasai!",
+                        f"Seluruh {len(all_cards)} kartu berhasil kamu taklukkan. Si NanoLabu ikut merayakan keberhasilanmu!",
+                    )
+                else:
+                    st.session_state.celebration = (
+                        "✨ Kartu Sudah Dikuasai!",
+                        f"Progresmu meningkat menjadi {new_mastered} dari {len(all_cards)} kartu. Lanjutkan ke kartu berikutnya!",
+                    )
+                st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
+                st.rerun()
+
+    with st.expander("➕ Tambah Flashcard Pribadi"):
+        with st.form("add_card_form", clear_on_submit=True):
+            n_topic = st.selectbox("Topik", list(TOPIC_LABELS.keys()), format_func=lambda k: TOPIC_LABELS[k])
+            n_diff = st.selectbox("Tingkat", ["Dasar", "Menengah", "Lanjut"])
+            n_q = st.text_area("Pertanyaan")
+            n_a = st.text_area("Jawaban Lengkap")
+            n_f = st.text_input("Rumus Kunci", value="Sesuai prinsip kimia analitik")
+            n_ex = st.text_input("Contoh Kasus (opsional)")
+            if st.form_submit_button("Simpan Kartu", type="primary"):
+                if n_q.strip() and n_a.strip():
+                    st.session_state.custom_cards.insert(0, {
+                        "id": f"custom-{int(datetime.now().timestamp())}",
+                        "topic": n_topic,
+                        "topicLabel": TOPIC_LABELS[n_topic],
+                        "difficulty": n_diff,
+                        "question": n_q.strip(),
+                        "hint": "Identifikasi spesi dan kesetimbangannya.",
+                        "answer": n_a.strip(),
+                        "formula": n_f.strip(),
+                        "example": n_ex.strip() or "-",
+                        "labTip": "Catatan pribadi mahasiswa.",
+                    })
+                    st.success("Kartu baru ditambahkan!")
+                    st.rerun()
+
+
+# ==============================================================================
+# TAB 2: KALKULATOR & SIMULATOR LABORATORIUM
+# ==============================================================================
+with tab_calc:
+    calc_mode = st.radio(
+        "Pilih Modul Kalkulator",
+        [
+            "Molaritas & Pengenceran",
+            "pH & Larutan Buffer",
+            "Simulator Kurva Titrasi",
+            "Gravimetri & Titrimetri",
+        ],
+        horizontal=True,
+    )
+
+    if calc_mode == "Molaritas & Pengenceran":
+        sub = st.radio(
+            "Mode Perhitungan",
+            ["Molaritas & N", "Pengenceran M₁V₁=M₂V₂"],
+            horizontal=True,
+            key="sub_molaritas",
+        )
+        if sub == "Molaritas & N":
+            col_l, col_r = st.columns([1, 1.3])
+            with col_l:
+                mass = st.number_input("Massa Zat (gram)", min_value=0.0, value=2.0, step=0.1)
+                mr = st.number_input("Massa Molar Mr (g/mol)", min_value=0.1, value=40.0, step=0.5)
+                vol_ml = st.number_input("Volume Larutan (mL)", min_value=1.0, value=250.0, step=10.0)
+                val = st.number_input("Faktor Ekivalen (n)", min_value=1, max_value=10, value=1)
+            with col_r:
+                vol_l = vol_ml / 1000.0
+                mol = mass / mr
+                molar = mol / vol_l
+                norm = molar * val
+                ppm = (mass * 1000.0) / vol_l
+                m1_c, m2_c, m3_c = st.columns(3)
+                m1_c.metric("Molaritas (M)", f"{molar:.4f}")
+                m2_c.metric("Normalitas (N)", f"{norm:.4f}")
+                m3_c.metric("Kadar (ppm)", f"{ppm:.1f}")
+                st.code(f"1. n = {mass} / {mr} = {mol:.5f} mol\n2. M = {mol:.5f} / {vol_l:.3f} L = {molar:.4f} M\n3. N = {molar:.4f} × {val} = {norm:.4f} N")
+        else:
+            col_l, col_r = st.columns([1, 1.3])
+            with col_l:
+                m1_val = st.number_input("Konsentrasi Stok M₁ (M)", min_value=0.01, value=2.0, step=0.1)
+                m2_val = st.number_input("Konsentrasi Target M₂ (M)", min_value=0.001, value=0.2, step=0.05)
+                v2_val = st.number_input("Volume Akhir V₂ (mL)", min_value=1.0, value=250.0, step=10.0)
+            with col_r:
+                v1_val = (m2_val * v2_val) / m1_val
+                pelarut = max(0.0, v2_val - v1_val)
+                k1, k2 = st.columns(2)
+                k1.metric("Volume Stok Dipipet (V₁)", f"{v1_val:.2f} mL")
+                k2.metric("Akuades Ditambahkan", f"{pelarut:.2f} mL")
+                if v1_val > v2_val:
+                    st.warning("M₂ lebih besar dari stok M₁. Pengenceran tidak dapat menaikkan konsentrasi.")
+
+    elif calc_mode == "pH & Larutan Buffer":
+        col_l, col_r = st.columns([1, 1.3])
+        with col_l:
+            sys_ph = st.selectbox("Jenis Larutan", ["Asam Kuat", "Basa Kuat", "Asam Lemah", "Basa Lemah", "Buffer Asam (HA + A⁻)"])
+            c_a = st.number_input("Konsentrasi Utama (M)", min_value=1e-5, value=0.10, format="%.4f")
+            pka_v = 4.76
+            c_conj = 0.10
+            if sys_ph in ["Asam Lemah", "Basa Lemah", "Buffer Asam (HA + A⁻)"]:
+                pka_v = st.number_input("Nilai pKa / pKb", min_value=0.5, max_value=13.5, value=4.76, step=0.05)
+            if sys_ph == "Buffer Asam (HA + A⁻)":
+                c_conj = st.number_input("Konsentrasi Basa Konjugasi [A⁻] (M)", min_value=0.001, value=0.10, step=0.01)
+
+        with col_r:
+            kw = 1e-14
+            if sys_ph == "Asam Kuat":
+                h_plus = (c_a + math.sqrt(c_a**2 + 4 * kw)) / 2
+                ph_res = -math.log10(h_plus)
+            elif sys_ph == "Basa Kuat":
+                oh_min = (c_a + math.sqrt(c_a**2 + 4 * kw)) / 2
+                ph_res = 14.0 + math.log10(oh_min)
+            elif sys_ph == "Asam Lemah":
+                ka = 10 ** (-pka_v)
+                h_plus = (-ka + math.sqrt(ka**2 + 4 * ka * c_a)) / 2
+                ph_res = -math.log10(max(h_plus, 1e-7))
+            elif sys_ph == "Basa Lemah":
+                kb = 10 ** (-pka_v)
+                oh_min = (-kb + math.sqrt(kb**2 + 4 * kb * c_a)) / 2
+                ph_res = 14.0 + math.log10(max(oh_min, 1e-7))
+            else:
+                ph_res = pka_v + math.log10(c_conj / c_a)
+
+            ph_res = max(0.0, min(14.0, ph_res))
+            p1, p2, p3 = st.columns(3)
+            p1.metric("pH", f"{ph_res:.2f}")
+            p2.metric("pOH", f"{14 - ph_res:.2f}")
+            sifat = "Asam" if ph_res < 6.8 else ("Basa" if ph_res > 7.2 else "Netral")
+            p3.metric("Sifat", sifat)
+
+            # Visual spektrum pH dengan Plotly
+            fig_ph = go.Figure(go.Indicator(
+                mode="gauge+number",
+                value=ph_res,
+                title={"text": "Skala pH (0–14)"},
+                gauge={
+                    "axis": {"range": [0, 14]},
+                    "bar": {"color": "#1C1917"},
+                    "steps": [
+                        {"range": [0, 4], "color": "#FCA5A5"},
+                        {"range": [4, 6.5], "color": "#FDBA74"},
+                        {"range": [6.5, 7.5], "color": "#6EE7B7"},
+                        {"range": [7.5, 10.5], "color": "#7DD3FC"},
+                        {"range": [10.5, 14], "color": "#A5B4FC"},
+                    ],
+                },
+            ))
+            fig_ph.update_layout(
+                height=250,
+                margin=dict(t=40, b=10, l=20, r=20),
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
+                font=dict(color="#991B1B"),
+            )
+            st.plotly_chart(fig_ph, use_container_width=True)
+
+    elif calc_mode == "Simulator Kurva Titrasi":
+        col_l, col_r = st.columns([1, 1.5])
+        with col_l:
+            t_mode = st.selectbox("Sistem Titrasi", ["Asam Lemah + Basa Kuat", "Asam Kuat + Basa Kuat", "Basa Lemah + Asam Kuat"])
+            t_ca = st.number_input("Kons. Analit (M)", min_value=0.01, max_value=2.0, value=0.10, step=0.01)
+            t_va = st.number_input("Vol. Analit (mL)", min_value=5.0, max_value=100.0, value=25.0, step=5.0)
+            t_cb = st.number_input("Kons. Titran (M)", min_value=0.01, max_value=2.0, value=0.10, step=0.01)
+            t_pka = 4.76
+            if t_mode != "Asam Kuat + Basa Kuat":
+                t_pka = st.number_input("pKa / pKb Analit", min_value=1.0, max_value=11.0, value=4.76, step=0.1)
+
+            v_eq = (t_ca * t_va) / t_cb
+            max_vb = max(10.0, math.ceil((v_eq * 2) / 5.0) * 5.0)
+            v_b = st.slider("Volume Titran Ditambahkan (mL)", 0.0, float(max_vb), min(float(v_eq / 2), float(max_vb)), step=0.2)
+            ind_names = [d["Indikator"] for d in INDICATOR_DATA]
+            ind_choice = st.selectbox("Indikator", ind_names, index=3)
+            ind_obj = next(d for d in INDICATOR_DATA if d["Indikator"] == ind_choice)
+
+        with col_r:
+            vols = sorted(set(list(np.linspace(0, max_vb, 90)) + list(np.linspace(max(0, v_eq - 2), min(max_vb, v_eq + 2), 40))))
+            phs = [calc_titration_ph(t_mode, t_ca, t_va, t_cb, v, t_pka) for v in vols]
+            cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
+            eq_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_eq, t_pka)
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("pH Saat Ini", f"{cur_ph:.2f}")
+            c2.metric("Volume Ekivalen", f"{v_eq:.2f} mL")
+            c3.metric("pH Ekivalen", f"{eq_ph:.2f}")
+
+            fig = go.Figure()
+            fig.add_hrect(
+                y0=ind_obj["low"], y1=ind_obj["high"],
+                fillcolor=ind_obj["base_hex"], opacity=0.18, line_width=0,
+                annotation_text=f"Zona {ind_obj['Indikator']} ({ind_obj['low']}–{ind_obj['high']})",
+            )
+            fig.add_trace(go.Scatter(x=vols, y=phs, mode="lines", name="Kurva pH", line=dict(color="#EA580C", width=3)))
+            fig.add_trace(go.Scatter(x=[v_eq], y=[eq_ph], mode="markers", name="Titik Ekivalen", marker=dict(color="#059669", size=10)))
+            fig.add_trace(go.Scatter(x=[v_b], y=[cur_ph], mode="markers", name="Posisi Buret", marker=dict(color="#1C1917", size=12, line=dict(color="#FFFFFF", width=2))))
+            fig.update_layout(
+                xaxis_title="Volume Titran (mL)", yaxis_title="pH", yaxis_range=[0, 14],
+                height=350, margin=dict(t=20, b=30, l=40, r=20),
+                paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF", font=dict(color="#991B1B"),
+            )
+            st.plotly_chart(fig, use_container_width=True)
+
+    else:
+        sub_g = st.radio(
+            "Pilih Analisis",
+            ["Faktor Gravimetri", "Titrimetri (Volumetri)"],
+            horizontal=True,
+            key="sub_gravimetri",
+        )
+        if sub_g == "Faktor Gravimetri":
+            g1, g2 = st.columns(2)
+            with g1:
+                m_sampel = st.number_input("Massa Sampel (g)", min_value=0.001, value=0.85, step=0.01)
+                m_endap = st.number_input("Massa Endapan (g)", min_value=0.0, value=0.425, step=0.01)
+                stoich_a = st.number_input("Koefisien Analit (a)", min_value=1, max_value=10, value=1)
+            with g2:
+                mr_a = st.number_input("Mr Analit (g/mol)", min_value=1.0, value=35.45)
+                mr_p = st.number_input("Mr Endapan (g/mol)", min_value=1.0, value=143.32)
+                stoich_b = st.number_input("Koefisien Endapan (b)", min_value=1, max_value=10, value=1)
+            fg = (stoich_a * mr_a) / (stoich_b * mr_p)
+            kadar = ((m_endap * fg) / m_sampel) * 100.0
+            r1, r2, r3 = st.columns(3)
+            r1.metric("Faktor Gravimetri", f"{fg:.4f}")
+            r2.metric("Massa Analit", f"{m_endap * fg:.4f} g")
+            r3.metric("% Kadar Analit", f"{kadar:.2f}%")
+        else:
+            t1, t2 = st.columns(2)
+            with t1:
+                v_titran = st.number_input("Volume Titran (mL)", min_value=0.01, value=15.0, step=0.5)
+                n_titran = st.number_input("Normalitas Titran (N)", min_value=0.001, value=0.100, step=0.01, format="%.3f")
+                v_aliquot = st.number_input("Volume Aliquot Analit (mL)", min_value=0.1, value=25.0, step=1.0)
+            with t2:
+                be_analit = st.number_input("Bobot Ekivalen Analit BE (g/ek)", min_value=0.1, value=64.04, step=0.5)
+                m_sampel_t = st.number_input("Massa Sampel Total (g)", min_value=0.001, value=1.00, step=0.1)
+
+            mek_t = v_titran * n_titran
+            n_analit = mek_t / v_aliquot
+            massa_analit_mg = mek_t * be_analit
+            kadar_t = (massa_analit_mg / (m_sampel_t * 1000.0)) * 100.0
+
+            k1, k2, k3 = st.columns(3)
+            k1.metric("Normalitas Analit (N)", f"{n_analit:.4f} N")
+            k2.metric("Massa Analit", f"{massa_analit_mg:.2f} mg")
+            k3.metric("% Kadar Analit", f"{kadar_t:.2f}%")
+            st.code(
+                f"1. N_analit = (V_titran × N_titran) / V_aliquot = ({v_titran} × {n_titran:.3f}) / {v_aliquot} = {n_analit:.4f} N\n"
+                f"2. Massa analit = ({v_titran} × {n_titran:.3f}) mek × {be_analit} = {massa_analit_mg:.2f} mg\n"
+                f"3. % Kadar = ({massa_analit_mg:.2f} mg / {m_sampel_t * 1000:.1f} mg) × 100% = {kadar_t:.2f}%"
+            )
+
+
+# ==============================================================================
+# TAB 3: KUIS ANALITIK
+# ==============================================================================
+with tab_quiz:
+    q_idx = st.session_state.quiz_idx
+    if q_idx >= len(QUIZ_QUESTIONS):
+        pct = round((st.session_state.quiz_score / len(QUIZ_QUESTIONS)) * 100)
+        st.balloons()
+        render_celebration_banner(
+            "🎉 Kuis Analitik Selesai Dikuasai!",
+            f"Skor akhir Anda: {pct}% ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar). Si NanoLabu bangga dengan hasil belajarmu!",
+        )
+        if st.button("Ulangi Kuis", type="primary"):
+            st.session_state.quiz_idx = 0
+            st.session_state.quiz_score = 0
+            st.session_state.quiz_answered = None
+            st.rerun()
+    else:
+        q_item = QUIZ_QUESTIONS[q_idx]
+        st.caption(f"{q_item['topicLabel']} · Soal {q_idx + 1} dari {len(QUIZ_QUESTIONS)} · Skor sementara: {st.session_state.quiz_score}")
+        st.subheader(q_item["question"])
+
+        picked = st.radio("Pilih jawaban:", q_item["options"], index=None, key=f"radio_{q_item['id']}")
+        if st.button("Periksa Jawaban", type="primary", disabled=(picked is None or st.session_state.quiz_answered is not None)):
+            ans_idx = q_item["options"].index(picked)
+            st.session_state.quiz_answered = ans_idx
+            if ans_idx == q_item["correctIndex"]:
+                st.session_state.quiz_score += 1
+            st.rerun()
+
+        if st.session_state.quiz_answered is not None:
+            if st.session_state.quiz_answered == q_item["correctIndex"]:
+                st.success(f"● Jawaban Benar! Rumus: `{q_item['formula']}`\n\n{q_item['explanation']}")
+            else:
+                st.error(f"▲ Belum tepat. Jawaban benar: **{q_item['options'][q_item['correctIndex']]}**\n\nRumus: `{q_item['formula']}`\n\n{q_item['explanation']}")
+            if st.button("Soal Berikutnya ➡️"):
+                st.session_state.quiz_idx += 1
+                st.session_state.quiz_answered = None
+                st.rerun()
+
+
+# ==============================================================================
+# TAB 4: TABEL REFERENSI LAB
+# ==============================================================================
+with tab_ref:
+    st.subheader("Daftar Pereaksi & Standar Primer Laboratorium")
+    st.table(pd.DataFrame(REAGENT_DATA))
+
+    st.subheader("Tabel Trayek pH Indikator Asam-Basa")
+    st.table(pd.DataFrame(INDICATOR_DATA)[["Indikator", "Trayek pH", "Warna Asam", "Warna Basa"]])
