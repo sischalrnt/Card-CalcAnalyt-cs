@@ -289,6 +289,43 @@ section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3 {
     color: #991B1B !important;
 }
+
+/* Pop-up Dialog & Toast berlatar putih bersih + teks merah */
+div[data-testid="stDialog"] div[role="dialog"],
+div[data-testid="stDialog"] div[role="dialog"] > div,
+div[role="dialog"] {
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
+    border: 2px solid #FECACA !important;
+    border-radius: 18px !important;
+}
+
+div[data-testid="stDialog"] p,
+div[data-testid="stDialog"] span,
+div[data-testid="stDialog"] h1,
+div[data-testid="stDialog"] h2,
+div[data-testid="stDialog"] h3,
+div[data-testid="stDialog"] li {
+    color: #991B1B !important;
+}
+
+div[data-testid="stDialog"] button[aria-label="Close"] svg {
+    fill: #B91C1C !important;
+    color: #B91C1C !important;
+}
+
+div[data-testid="stToast"],
+div[data-testid="stToast"] > div {
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
+    border: 1.5px solid #FCA5A5 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 20px rgba(185, 28, 28, 0.14) !important;
+}
+
+div[data-testid="stToast"] p {
+    color: #991B1B !important;
+}
 </style>
 """
 st.markdown(THEME_CSS, unsafe_allow_html=True)
@@ -542,6 +579,12 @@ if "quiz_answered" not in st.session_state:
     st.session_state.quiz_answered = None
 if "celebration" not in st.session_state:
     st.session_state.celebration = None
+if "active_popup" not in st.session_state:
+    st.session_state.active_popup = "welcome"
+if "pending_toast" not in st.session_state:
+    st.session_state.pending_toast = None
+if "quiz_popup_shown" not in st.session_state:
+    st.session_state.quiz_popup_shown = False
 
 # ==============================================================================
 # FUNGSI PERHITUNGAN KIMIA ANALITIK
@@ -723,20 +766,120 @@ with st.sidebar:
     )
 
 # ==============================================================================
-# HEADER & BAR PROGRES + RESET DI ATAS (DI LUAR SIDEBAR)
+# POP-UP DIALOG INTERAKTIF (PEMBUKA, PROGRES BELAJAR, PANDUAN, PENCAPAIAN)
 # ==============================================================================
+@st.dialog("🧪 Selamat Datang di Card & Calc analyt!cs")
+def show_welcome_popup():
+    st.markdown(
+        "**Media Pembelajaran Interaktif Kimia Analitik · Prodi Nanoteknologi Pangan**\n\n"
+        "Pilih aktivitas belajar tanpa harus terus-terusan scroll:"
+    )
+    st.markdown(
+        "- **🃏 Flashcard Konsep:** Kartu 3D interaktif + animasi Si NanoLabu saat dikuasai.\n"
+        "- **🧮 Kalkulator & Simulator Lab:** Molaritas/Pengenceran, pH & Buffer, Kurva Titrasi, serta Gravimetri & Titrimetri.\n"
+        "- **📝 Kuis Analitik:** Latihan soal lengkap dengan pembahasan rumus.\n"
+        "- **📚 Referensi Lab:** Tabel pereaksi standar primer & trayek pH indikator."
+    )
+    st.progress(mastered_count / len(all_cards) if all_cards else 0.0)
+    st.caption(f"Progres saat ini: **{mastered_count} / {len(all_cards)}** kartu dikuasai")
+    c_w1, c_w2 = st.columns(2)
+    with c_w1:
+        if st.button("🚀 Mulai Belajar", type="primary", use_container_width=True):
+            st.session_state.pending_toast = "Selamat belajar! Pilih tab atau topik di sidebar."
+            st.rerun()
+    with c_w2:
+        if st.button("📊 Lihat Detail Progres", use_container_width=True):
+            st.session_state.active_popup = "progress"
+            st.rerun()
+
+
+@st.dialog("📊 Progres Belajar & Penguasaan Topik")
+def show_progress_popup():
+    pct_mastered = round((mastered_count / len(all_cards)) * 100) if all_cards else 0
+    learning_count = sum(1 for c in all_cards if st.session_state.mastery.get(c["id"]) == "learning")
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Kartu Dikuasai", f"{mastered_count}/{len(all_cards)}")
+    m2.metric("Perlu Diulang", f"{learning_count}")
+    m3.metric("Persentase", f"{pct_mastered}%")
+    st.progress(mastered_count / len(all_cards) if all_cards else 0.0)
+
+    st.markdown("**Rincian per Topik:**")
+    for t_key, t_label in TOPIC_LABELS.items():
+        t_cards = [c for c in all_cards if c["topic"] == t_key]
+        t_done = sum(1 for c in t_cards if st.session_state.mastery.get(c["id"]) == "mastered")
+        st.caption(f"• **{t_label}:** {t_done} / {len(t_cards)} kartu dikuasai")
+
+    st.divider()
+    st.caption(f"📝 Kuis Analitik: Soal ke-{min(st.session_state.quiz_idx + 1, len(QUIZ_QUESTIONS))} dari {len(QUIZ_QUESTIONS)} · Skor: **{st.session_state.quiz_score}**")
+
+    p1, p2 = st.columns(2)
+    with p1:
+        if st.button("✅ Lanjut Belajar", type="primary", use_container_width=True):
+            st.rerun()
+    with p2:
+        if st.button("🔄 Reset Progres", use_container_width=True):
+            st.session_state.mastery = {}
+            st.session_state.card_idx = 0
+            st.session_state.celebration = None
+            st.session_state.pending_toast = "🔄 Progres belajar telah direset."
+            st.rerun()
+
+
+@st.dialog("🧭 Panduan & Rumus Cepat Modul")
+def show_guide_popup():
+    st.markdown(
+        "**Ringkasan Rumus Inti Laboratorium:**\n"
+        "- **Molaritas & Normalitas:** `M = mol / V(L)` · `N = M × n`\n"
+        "- **Pengenceran:** `M₁ × V₁ = M₂ × V₂`\n"
+        "- **Larutan Buffer Asam:** `pH = pKa + log₁₀([A⁻] / [HA])`\n"
+        "- **Titrimetri (Volumetri):** `V₁ × N₁ = V₂ × N₂` · `%Kadar = [(V × N × BE) / (m_sampel × 1000)] × 100%`\n"
+        "- **Gravimetri:** `FG = (a × Mr_analit) / (b × Mr_endapan)` · `%Kadar = (m_endapan × FG / m_sampel) × 100%`"
+    )
+    if st.button("Tutup Panduan", type="primary", use_container_width=True):
+        st.rerun()
+
+
+@st.dialog("🎉 Pencapaian Sesi Belajar!")
+def show_celebration_popup():
+    if st.session_state.celebration is not None:
+        p_title, p_sub = st.session_state.celebration
+    else:
+        pct = round((st.session_state.quiz_score / len(QUIZ_QUESTIONS)) * 100)
+        p_title = "🎉 Kuis Analitik Selesai!"
+        p_sub = f"Skor akhir Anda: {pct}% ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar). Si NanoLabu bangga dengan hasil belajarmu!"
+    render_celebration_banner(p_title, p_sub)
+    if st.button("Lanjutkan Belajar", type="primary", use_container_width=True):
+        st.rerun()
+
+
+# ==============================================================================
+# HEADER & BAR PROGRES + POP-UP & RESET DI ATAS (DI LUAR SIDEBAR)
+# ==============================================================================
+if st.session_state.pending_toast:
+    st.toast(st.session_state.pending_toast, icon="🧪")
+    st.session_state.pending_toast = None
+
 st.title("Card & Calc analyt!cs")
 st.caption("Media pembelajaran interaktif Kimia Analitik · Prodi Nanoteknologi Pangan dengan flashcard 3D, kalkulator lab, simulator titrasi, kuis, dan tabel referensi.")
 
-bar_prog, bar_reset = st.columns([3.5, 1.2])
+bar_prog, bar_detail, bar_guide, bar_reset = st.columns([2.6, 1.0, 1.0, 1.0])
 with bar_prog:
     st.progress(mastered_count / len(all_cards) if all_cards else 0.0)
     st.caption(f"Progres Belajar: **{mastered_count} / {len(all_cards)}** kartu sudah dikuasai")
+with bar_detail:
+    if st.button("📊 Progres", use_container_width=True):
+        st.session_state.active_popup = "progress"
+        st.rerun()
+with bar_guide:
+    if st.button("🧭 Panduan", use_container_width=True):
+        st.session_state.active_popup = "guide"
+        st.rerun()
 with bar_reset:
-    if st.button("🔄 Reset Progres Belajar", use_container_width=True):
+    if st.button("🔄 Reset", use_container_width=True):
         st.session_state.mastery = {}
         st.session_state.card_idx = 0
         st.session_state.celebration = None
+        st.session_state.pending_toast = "🔄 Progres belajar telah direset."
         st.rerun()
 
 tab_fc, tab_calc, tab_quiz, tab_ref = st.tabs(
@@ -798,6 +941,7 @@ with tab_fc:
                 st.session_state.celebration = None
                 st.session_state.mastery[curr["id"]] = "learning"
                 st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
+                st.session_state.pending_toast = "🟠 Kartu ditandai perlu diulang."
                 st.rerun()
         with c5:
             if st.button("✅ Sudah Paham", type="primary", use_container_width=True):
@@ -808,11 +952,13 @@ with tab_fc:
                         "🎉 Luar Biasa! Semua Flashcard Sudah Dikuasai!",
                         f"Seluruh {len(all_cards)} kartu berhasil kamu taklukkan. Si NanoLabu ikut merayakan keberhasilanmu!",
                     )
+                    st.session_state.active_popup = "celebration"
                 else:
                     st.session_state.celebration = (
                         "✨ Kartu Sudah Dikuasai!",
                         f"Progresmu meningkat menjadi {new_mastered} dari {len(all_cards)} kartu. Lanjutkan ke kartu berikutnya!",
                     )
+                    st.session_state.pending_toast = f"✨ Mantap! {new_mastered}/{len(all_cards)} kartu dikuasai."
                 st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
                 st.rerun()
 
@@ -840,9 +986,7 @@ with tab_fc:
                     })
                     st.success("Kartu baru ditambahkan!")
                     st.rerun()
-
-
-# ==============================================================================
+                    # ==============================================================================
 # TAB 2: KALKULATOR & SIMULATOR LABORATORIUM
 # ==============================================================================
 with tab_calc:
@@ -1067,10 +1211,18 @@ with tab_quiz:
             "🎉 Kuis Analitik Selesai Dikuasai!",
             f"Skor akhir Anda: {pct}% ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar). Si NanoLabu bangga dengan hasil belajarmu!",
         )
+        if not st.session_state.quiz_popup_shown:
+            st.session_state.quiz_popup_shown = True
+            st.session_state.celebration = (
+                "🎉 Kuis Analitik Selesai Dikuasai!",
+                f"Skor akhir Anda: {pct}% ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar). Si NanoLabu bangga dengan hasil belajarmu!",
+            )
+            st.session_state.active_popup = "celebration"
         if st.button("Ulangi Kuis", type="primary"):
             st.session_state.quiz_idx = 0
             st.session_state.quiz_score = 0
             st.session_state.quiz_answered = None
+            st.session_state.quiz_popup_shown = False
             st.rerun()
     else:
         q_item = QUIZ_QUESTIONS[q_idx]
@@ -1083,6 +1235,9 @@ with tab_quiz:
             st.session_state.quiz_answered = ans_idx
             if ans_idx == q_item["correctIndex"]:
                 st.session_state.quiz_score += 1
+                st.session_state.pending_toast = "● Jawaban Benar!"
+            else:
+                st.session_state.pending_toast = "▲ Belum tepat — cek pembahasan di bawah."
             st.rerun()
 
         if st.session_state.quiz_answered is not None:
@@ -1105,3 +1260,17 @@ with tab_ref:
 
     st.subheader("Tabel Trayek pH Indikator Asam-Basa")
     st.table(pd.DataFrame(INDICATOR_DATA)[["Indikator", "Trayek pH", "Warna Asam", "Warna Basa"]])
+
+# ==============================================================================
+# RENDER POP-UP AKTIF (PALING AKHIR AGAR HANYA 1 DIALOG PER RERUN)
+# ==============================================================================
+popup_now = st.session_state.active_popup
+st.session_state.active_popup = None
+if popup_now == "welcome":
+    show_welcome_popup()
+elif popup_now == "progress":
+    show_progress_popup()
+elif popup_now == "guide":
+    show_guide_popup()
+elif popup_now == "celebration":
+    show_celebration_popup()
