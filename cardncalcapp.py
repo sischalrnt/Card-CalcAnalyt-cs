@@ -709,7 +709,7 @@ def render_flip_card(card: dict):
       </div>
     </div>
     """
-    components.html(html_code, height=490, scrolling=True)
+    components.html(html_code, height=420, scrolling=True)
 
 
 
