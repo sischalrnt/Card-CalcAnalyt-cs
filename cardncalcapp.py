@@ -24,12 +24,31 @@ THEME_CSS = """
 
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    color: #7F1D1D;
+    color: #991B1B;
 }
 
-.stApp {
-    background-color: #FFFBF6;
-    color: #7F1D1D !important;
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background-color: #FFFBF6 !important;
+    color: #991B1B !important;
+}
+
+/* Header bar paling atas agar putih bersih (bukan hitam di dark mode) */
+header[data-testid="stHeader"],
+div[data-testid="stToolbar"],
+div[data-testid="stDecoration"] {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #FECACA !important;
+}
+
+header[data-testid="stHeader"] svg,
+header[data-testid="stHeader"] button,
+div[data-testid="stSidebarCollapsedControl"] button,
+div[data-testid="stSidebarCollapsedControl"] svg {
+    color: #B91C1C !important;
+    fill: #B91C1C !important;
+    background-color: #FFFFFF !important;
 }
 
 /* Pastikan seluruh teks utama, paragraf, label, dan caption tidak berwarna abu-abu */
@@ -58,22 +77,141 @@ h1, h2, h3,
     color: #B91C1C !important;
 }
 
-code, pre, .mono-val {
+/* Kotak rumus / hasil perhitungan (st.code) berlatar putih bersih dan font merah */
+div[data-testid="stCode"],
+div[data-testid="stCode"] > div,
+div[data-testid="stCode"] pre,
+div[data-testid="stCode"] code,
+div[data-testid="stCode"] span,
+pre, code, .mono-val {
     font-family: 'IBM Plex Mono', monospace !important;
-    color: #991B1B !important;
+    background-color: #FFFFFF !important;
+    color: #B91C1C !important;
 }
 
-/* Input & dropdown tetap terang dengan teks merah tua agar jelas di Chrome Dark Mode */
+div[data-testid="stCode"] {
+    border: 1.5px solid #FECACA !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.05);
+}
+
+div[data-testid="stCode"] button {
+    background-color: #FFF5F5 !important;
+    color: #B91C1C !important;
+}
+
+/* Input, dropdown, dan tombol - / + angka berlatar putih + teks merah */
 input, textarea,
+div[data-baseweb="input"],
 div[data-baseweb="input"] > div,
+div[data-baseweb="base-input"],
+div[data-baseweb="textarea"],
 div[data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
-    color: #7F1D1D !important;
+    color: #991B1B !important;
     border-color: #FECACA !important;
 }
 
-/* Tombol utama bernuansa merah-oranye serasi */
-div.stButton > button[kind="primary"] {
+div[data-testid="stNumberInput"] button,
+button[data-testid="stNumberInputStepDown"],
+button[data-testid="stNumberInputStepUp"],
+div[data-baseweb="input"] button {
+    background-color: #FFFFFF !important;
+    color: #B91C1C !important;
+    border-left: 1px solid #FECACA !important;
+}
+
+div[data-testid="stNumberInput"] button:hover,
+button[data-testid="stNumberInputStepDown"]:hover,
+button[data-testid="stNumberInputStepUp"]:hover {
+    background-color: #FEF2F2 !important;
+    color: #DC2626 !important;
+}
+
+div[data-testid="stNumberInput"] button svg,
+div[data-baseweb="select"] svg {
+    fill: #B91C1C !important;
+    color: #B91C1C !important;
+}
+
+/* Menu daftar dropdown Selectbox tetap putih bersih */
+div[data-baseweb="popover"],
+div[data-baseweb="popover"] > div,
+ul[role="listbox"],
+li[role="option"] {
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
+}
+
+li[role="option"]:hover,
+li[aria-selected="true"] {
+    background-color: #FEF2F2 !important;
+    color: #DC2626 !important;
+}
+
+/* Kotak notifikasi st.success / st.info / st.warning / st.error jadi putih + font merah (tidak hijau tua/hitam) */
+div[data-testid="stAlert"],
+div[data-testid="stAlert"] > div,
+div[data-testid="stNotification"] {
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
+    border: 1.5px solid #FECACA !important;
+    border-radius: 14px !important;
+}
+
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] code,
+div[data-testid="stAlert"] strong,
+div[data-testid="stAlert"] span {
+    color: #991B1B !important;
+    background-color: transparent !important;
+}
+
+div[data-testid="stAlert"] svg {
+    fill: #DC2626 !important;
+    color: #DC2626 !important;
+}
+
+/* Expander & Form berlatar putih bersih */
+div[data-testid="stExpander"],
+div[data-testid="stExpander"] details,
+div[data-testid="stExpander"] summary,
+div[data-testid="stForm"] {
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
+    border-color: #FECACA !important;
+    border-radius: 14px !important;
+}
+
+div[data-testid="stExpander"] summary svg {
+    fill: #B91C1C !important;
+    color: #B91C1C !important;
+}
+
+/* Tabel Referensi Lab berlatar putih bersih + teks merah */
+div[data-testid="stTable"],
+div[data-testid="stTable"] table,
+div[data-testid="stTable"] td {
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
+    border-color: #FECACA !important;
+}
+
+div[data-testid="stTable"] th {
+    background-color: #FFF5F5 !important;
+    color: #B91C1C !important;
+    border-color: #FECACA !important;
+    font-weight: 700 !important;
+}
+
+div[data-testid="stTable"] thead th:first-child,
+div[data-testid="stTable"] tbody th {
+    display: none !important;
+}
+
+/* Tombol utama bernuansa merah serasi */
+div.stButton > button[kind="primary"],
+div[data-testid="stFormSubmitButton"] > button {
     background-color: #DC2626 !important;
     border-color: #DC2626 !important;
     color: #FFFFFF !important;
@@ -82,11 +220,13 @@ div.stButton > button[kind="primary"] {
     transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-div.stButton > button[kind="primary"] p {
+div.stButton > button[kind="primary"] p,
+div[data-testid="stFormSubmitButton"] > button p {
     color: #FFFFFF !important;
 }
 
-div.stButton > button[kind="primary"]:hover {
+div.stButton > button[kind="primary"]:hover,
+div[data-testid="stFormSubmitButton"] > button:hover {
     background-color: #B91C1C !important;
     border-color: #B91C1C !important;
     transform: translateY(-1px);
@@ -107,8 +247,8 @@ div.stButton > button[kind="secondary"]:hover {
 
 /* Styling kartu metrik & panel */
 div[data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    border: 1px solid #FECACA;
+    background-color: #FFFFFF !important;
+    border: 1px solid #FECACA !important;
     border-radius: 14px;
     padding: 12px 16px;
 }
@@ -136,7 +276,8 @@ button[data-baseweb="tab"][aria-selected="true"] p {
 }
 
 /* Sidebar hangat dengan teks merah serasi */
-section[data-testid="stSidebar"] {
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] > div {
     background-color: #FFF5F5 !important;
     border-right: 1px solid #FECACA !important;
 }
@@ -962,11 +1103,8 @@ with tab_quiz:
 # ==============================================================================
 with tab_ref:
     st.subheader("Daftar Pereaksi & Standar Primer Laboratorium")
-    st.dataframe(pd.DataFrame(REAGENT_DATA), use_container_width=True, hide_index=True)
+    st.table(pd.DataFrame(REAGENT_DATA))
 
     st.subheader("Tabel Trayek pH Indikator Asam-Basa")
-    st.dataframe(
-        pd.DataFrame(INDICATOR_DATA)[["Indikator", "Trayek pH", "Warna Asam", "Warna Basa"]],
-        use_container_width=True,
-        hide_index=True,
+    st.table(pd.DataFrame(INDICATOR_DATA)[["Indikator", "Trayek pH", "Warna Asam", "Warna Basa"]])
     )
