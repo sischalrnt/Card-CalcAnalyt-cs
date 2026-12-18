@@ -760,7 +760,9 @@ with tab_calc:
         with col_r:
             vols = sorted(set(list(np.linspace(0, max_vb, 90)) + list(np.linspace(max(0, v_eq - 2), min(max_vb, v_eq + 2), 40))))
             phs = [calc_titration_ph(t_mode, t_ca, t_va, t_cb, v, t_pka) for v in vols]
-cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
+            cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
+            phs = [calc_titration_ph(t_mode, t_ca, t_va, t_cb, v, t_pka) for v in vols]
+            cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
             eq_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_eq, t_pka)
 
             c1, c2, c3 = st.columns(3)
