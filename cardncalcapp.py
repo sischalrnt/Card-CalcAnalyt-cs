@@ -24,80 +24,133 @@ THEME_CSS = """
 
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #7F1D1D;
 }
 
 .stApp {
     background-color: #FFFBF6;
-    color: #1C1917;
+    color: #7F1D1D !important;
 }
 
-h1, h2, h3 {
+/* Pastikan seluruh teks utama, paragraf, label, dan caption tidak berwarna abu-abu */
+.stApp p,
+.stApp li,
+.stApp label,
+[data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p,
+[data-testid="stWidgetLabel"] p,
+.stRadio label p,
+.stSelectbox label p,
+.stTextInput label p,
+.stNumberInput label p,
+.stTextArea label p,
+.stSlider label p {
+    color: #991B1B !important;
+}
+
+h1, h2, h3,
+[data-testid="stHeadingWithActionElements"] h1,
+[data-testid="stHeadingWithActionElements"] h2,
+[data-testid="stHeadingWithActionElements"] h3 {
     font-family: 'Bricolage Grotesque', sans-serif !important;
-    color: #1C1917;
+    color: #B91C1C !important;
 }
 
 code, pre, .mono-val {
     font-family: 'IBM Plex Mono', monospace !important;
+    color: #991B1B !important;
 }
 
-/* Tombol utama bernuansa oranye Nanoteknologi Pangan */
+/* Input & dropdown tetap terang dengan teks merah tua agar jelas di Chrome Dark Mode */
+input, textarea,
+div[data-baseweb="input"] > div,
+div[data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    color: #7F1D1D !important;
+    border-color: #FECACA !important;
+}
+
+/* Tombol utama bernuansa merah serasi */
 div.stButton > button[kind="primary"] {
-    background-color: #EA580C;
-    border-color: #EA580C;
-    color: #FFFFFF;
+    background-color: #DC2626 !important;
+    border-color: #DC2626 !important;
+    color: #FFFFFF !important;
     border-radius: 12px;
     font-weight: 600;
     transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
+div.stButton > button[kind="primary"] p {
+    color: #FFFFFF !important;
+}
+
 div.stButton > button[kind="primary"]:hover {
-    background-color: #C2410C;
-    border-color: #C2410C;
+    background-color: #B91C1C !important;
+    border-color: #B91C1C !important;
     transform: translateY(-1px);
 }
 
 div.stButton > button[kind="secondary"] {
     border-radius: 12px;
-    border-color: #FED7AA;
-    background-color: #FFFFFF;
-    color: #44403C;
+    border-color: #FECACA !important;
+    background-color: #FFFFFF !important;
+    color: #991B1B !important;
 }
 
 div.stButton > button[kind="secondary"]:hover {
-    border-color: #F97316;
-    color: #EA580C;
-    background-color: #FFF7ED;
+    border-color: #DC2626 !important;
+    color: #DC2626 !important;
+    background-color: #FEF2F2 !important;
 }
 
 /* Styling kartu metrik & panel */
 div[data-testid="stMetric"] {
     background-color: #FFFFFF;
-    border: 1px solid #FED7AA;
+    border: 1px solid #FECACA;
     border-radius: 14px;
     padding: 12px 16px;
 }
 
-div[data-testid="stMetricValue"] {
-    font-family: 'IBM Plex Mono', monospace;
-    color: #EA580C;
+div[data-testid="stMetricLabel"] p {
+    color: #B91C1C !important;
+    font-weight: 600 !important;
 }
 
-/* Tab bar oranye */
-button[data-baseweb="tab"][aria-selected="true"] {
-    color: #EA580C !important;
-    border-bottom-color: #EA580C !important;
+div[data-testid="stMetricValue"] {
+    font-family: 'IBM Plex Mono', monospace;
+    color: #DC2626 !important;
+}
+
+/* Tab bar merah */
+button[data-baseweb="tab"] p {
+    color: #991B1B !important;
+}
+
+button[data-baseweb="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"] p {
+    color: #DC2626 !important;
+    border-bottom-color: #DC2626 !important;
     font-weight: 700 !important;
 }
 
-/* Sidebar hangat */
+/* Sidebar hangat dengan teks merah serasi */
 section[data-testid="stSidebar"] {
-    background-color: #FFF7ED;
-    border-right: 1px solid #FED7AA;
+    background-color: #FFF5F5 !important;
+    border-right: 1px solid #FECACA !important;
+}
+
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: #991B1B !important;
 }
 </style>
 """
 st.markdown(THEME_CSS, unsafe_allow_html=True)
-
 # ==============================================================================
 # DATASET KIMIA ANALITIK & NANOTEKNOLOGI PANGAN
 # ==============================================================================
