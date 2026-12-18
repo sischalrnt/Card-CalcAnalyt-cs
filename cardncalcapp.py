@@ -760,4 +760,131 @@ with tab_calc:
         with col_r:
             vols = sorted(set(list(np.linspace(0, max_vb, 90)) + list(np.linspace(max(0, v_eq - 2), min(max_vb, v_eq + 2), 40))))
             phs = [calc_titration_ph(t_mode, t_ca, t_va, t_cb, v, t_pka) for v in vols]
-            cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v
+cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
+            eq_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_eq, t_pka)
+
+            c1, c2, c3 = st.columns(3)
+            c1.metric("pH Saat Ini", f"{cur_ph:.2f}")
+            c2.metric("Volume Ekivalen", f"{v_eq:.2f} mL")
+            c3.metric("pH Ekivalen", f"{eq_ph:.2f}")
+
+            fig = go.Figure()
+            fig.add_hrect(
+                y0=ind_obj["low"], y1=ind_obj["high"],
+                fillcolor=ind_obj["base_hex"], opacity=0.18, line_width=0,
+                annotation_text=f"Zona {ind_obj['Indikator']} ({ind_obj['low']}–{ind_obj['high']})",
+            )
+            fig.add_trace(go.Scatter(x=vols, y=phs, mode="lines", name="Kurva pH", line=dict(color="#EA580C", width=3)))
+            fig.add_trace(go.Scatter(x=[v_eq], y=[eq_ph], mode="markers", name="Titik Ekivalen", marker=dict(color="#059669", size=10)))
+            fig.add_trace(go.Scatter(x=[v_b], y=[cur_ph], mode="markers", name="Posisi Buret", marker=dict(color="#1C1917", size=12, line=dict(color="#FFFFFF", width=2))))
+            fig.update_layout(
+                xaxis_title="Volume Titran (mL)", yaxis_title="pH", yaxis_range=[0, 14],
+                height=350, margin=dict(t=20, b=30, l=40, r=20), paper_bgcolor="rgba(0,0,0,0)",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+
+    else:
+        sub_g = st.radio(
+            "Pilih Analisis",
+            ["Faktor Gravimetri", "Statistika & Uji-Q Dixon"],
+            horizontal=True,
+            key="sub_gravimetri",
+        )
+        if sub_g == "Faktor Gravimetri":
+            g1, g2 = st.columns(2)
+            with g1:
+                m_sampel = st.number_input("Massa Sampel (g)", min_value=0.001, value=0.85, step=0.01)
+                m_endap = st.number_input("Massa Endapan (g)", min_value=0.0, value=0.425, step=0.01)
+                stoich_a = st.number_input("Koefisien Analit (a)", min_value=1, max_value=10, value=1)
+            with g2:
+                mr_a = st.number_input("Mr Analit (g/mol)", min_value=1.0, value=35.45)
+                mr_p = st.number_input("Mr Endapan (g/mol)", min_value=1.0, value=143.32)
+                stoich_b = st.number_input("Koefisien Endapan (b)", min_value=1, max_value=10, value=1)
+            fg = (stoich_a * mr_a) / (stoich_b * mr_p)
+            kadar = ((m_endap * fg) / m_sampel) * 100.0
+            r1, r2, r3 = st.columns(3)
+            r1.metric("Faktor Gravimetri", f"{fg:.4f}")
+            r2.metric("Massa Analit", f"{m_endap * fg:.4f} g")
+            r3.metric("% Kadar Analit", f"{kadar:.2f}%")
+        else:
+            raw_txt = st.text_area("Masukkan Data Replikasi (pisahkan koma/spasi)", value="24.12, 24.15, 24.10, 24.14, 24.58")
+            nums = []
+            for token in raw_txt.replace(",", " ").split():
+                try:
+                    nums.append(float(token))
+                except ValueError:
+                    pass
+            if len(nums) >= 3:
+                arr = np.sort(np.array(nums))
+                mean_v = float(np.mean(arr))
+                sd_v = float(np.std(arr, ddof=1))
+                rsd_v = (sd_v / abs(mean_v)) * 100.0 if mean_v != 0 else 0.0
+                rng = arr[-1] - arr[0]
+                gap_low = arr[1] - arr[0]
+                gap_high = arr[-1] - arr[-2]
+                suspect = arr[-1] if gap_high >= gap_low else arr[0]
+                q_calc = (max(gap_high, gap_low) / rng) if rng > 0 else 0.0
+                q_crit = DIXON_Q_95.get(min(10, max(3, len(arr))), 0.466)
+
+                s1, s2, s3 = st.columns(3)
+                s1.metric("Rata-rata (x̄)", f"{mean_v:.3f}")
+                s2.metric("Std. Deviasi (s)", f"{sd_v:.4f}")
+                s3.metric("%RSD", f"{rsd_v:.2f}%")
+                if q_calc > q_crit:
+                    st.error(f"▲ Nilai {suspect} adalah PENCILAN (Q_hitung = {q_calc:.3f} > Q_kritis = {q_crit:.3f}) — disarankan ditolak.")
+                else:
+                    st.success(f"● Tidak ada pencilan signifikan (Q_hitung = {q_calc:.3f} ≤ Q_kritis = {q_crit:.3f}).")
+            else:
+                st.info("Masukkan minimal 3 angka untuk menjalankan Uji-Q Dixon.")
+
+
+# ==============================================================================
+# TAB 3: KUIS ANALITIK
+# ==============================================================================
+with tab_quiz:
+    q_idx = st.session_state.quiz_idx
+    if q_idx >= len(QUIZ_QUESTIONS):
+        pct = round((st.session_state.quiz_score / len(QUIZ_QUESTIONS)) * 100)
+        st.success(f"🎉 Evaluasi Selesai! Skor Akhir Anda: **{pct}%** ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar)")
+        if st.button("Ulangi Kuis", type="primary"):
+            st.session_state.quiz_idx = 0
+            st.session_state.quiz_score = 0
+            st.session_state.quiz_answered = None
+            st.rerun()
+    else:
+        q_item = QUIZ_QUESTIONS[q_idx]
+        st.caption(f"{q_item['topicLabel']} · Soal {q_idx + 1} dari {len(QUIZ_QUESTIONS)} · Skor sementara: {st.session_state.quiz_score}")
+        st.subheader(q_item["question"])
+
+        picked = st.radio("Pilih jawaban:", q_item["options"], index=None, key=f"radio_{q_item['id']}")
+        if st.button("Periksa Jawaban", type="primary", disabled=(picked is None or st.session_state.quiz_answered is not None)):
+            ans_idx = q_item["options"].index(picked)
+            st.session_state.quiz_answered = ans_idx
+            if ans_idx == q_item["correctIndex"]:
+                st.session_state.quiz_score += 1
+            st.rerun()
+
+        if st.session_state.quiz_answered is not None:
+            if st.session_state.quiz_answered == q_item["correctIndex"]:
+                st.success(f"● Jawaban Benar! Rumus: `{q_item['formula']}`\n\n{q_item['explanation']}")
+            else:
+                st.error(f"▲ Belum tepat. Jawaban benar: **{q_item['options'][q_item['correctIndex']]}**\n\nRumus: `{q_item['formula']}`\n\n{q_item['explanation']}")
+            if st.button("Soal Berikutnya ➡️"):
+                st.session_state.quiz_idx += 1
+                st.session_state.quiz_answered = None
+                st.rerun()
+
+
+# ==============================================================================
+# TAB 4: TABEL REFERENSI LAB
+# ==============================================================================
+with tab_ref:
+    st.subheader("Daftar Pereaksi & Standar Primer Laboratorium")
+    st.dataframe(pd.DataFrame(REAGENT_DATA), use_container_width=True, hide_index=True)
+
+    st.subheader("Tabel Trayek pH Indikator Asam-Basa")
+    st.dataframe(
+        pd.DataFrame(INDICATOR_DATA)[["Indikator", "Trayek pH", "Warna Asam", "Warna Basa"]],
+        use_container_width=True,
+        hide_index=True,
+    )
