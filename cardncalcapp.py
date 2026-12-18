@@ -12,7 +12,7 @@ import streamlit.components.v1 as components
 # KONFIGURASI HALAMAN & TEMA ORANYE NANOTEKNOLOGI PANGAN
 # ==============================================================================
 st.set_page_config(
-    page_title="Card & Calc — Kimia Analitik · Nanoteknologi Pangan",
+    page_title="Card & Calc analyt!cs — Kimia Analitik · Nanoteknologi Pangan",
     page_icon="🧪",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -72,7 +72,7 @@ div[data-baseweb="select"] > div {
     border-color: #FECACA !important;
 }
 
-/* Tombol utama bernuansa merah serasi */
+/* Tombol utama bernuansa merah-oranye serasi */
 div.stButton > button[kind="primary"] {
     background-color: #DC2626 !important;
     border-color: #DC2626 !important;
@@ -151,6 +151,7 @@ section[data-testid="stSidebar"] h3 {
 </style>
 """
 st.markdown(THEME_CSS, unsafe_allow_html=True)
+
 # ==============================================================================
 # DATASET KIMIA ANALITIK & NANOTEKNOLOGI PANGAN
 # ==============================================================================
@@ -402,6 +403,8 @@ if "quiz_score" not in st.session_state:
     st.session_state.quiz_score = 0
 if "quiz_answered" not in st.session_state:
     st.session_state.quiz_answered = None
+if "celebration" not in st.session_state:
+    st.session_state.celebration = None
 
 # ==============================================================================
 # FUNGSI PERHITUNGAN KIMIA ANALITIK
@@ -435,64 +438,53 @@ def calc_titration_ph(mode: str, ca: float, va: float, cb: float, vb: float, pka
         else:
             high = mid
     return (low + high) / 2.0
+    
 
-
-def render_nanolabu_mascot():
-    """Render maskot Si NanoLabu yang interaktif & bergerak mulus menggunakan HTML/SVG."""
-    html_code = """
-    <div style="display:flex;align-items:center;gap:14px;background:#FFFFFF;border:1px solid #FED7AA;border-radius:16px;padding:10px 14px;font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box;">
+def render_celebration_banner(title_txt: str, subtitle_txt: str):
+    """Animasi selebrasi Si NanoLabu saat flashcard dikuasai atau kuis selesai."""
+    t_esc = html.escape(title_txt)
+    s_esc = html.escape(subtitle_txt)
+    html_code = f"""
+    <div style="display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FFF5F5 0%,#FFF7ED 100%);border:2px solid #FCA5A5;border-radius:18px;padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box;animation:popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);">
       <style>
-        @keyframes labDance { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-5px) rotate(3deg)} }
-        @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 96%{transform:scaleY(0.1)} }
-        @keyframes wave { 0%,100%{transform:translateX(-4px)} 50%{transform:translateX(4px)} }
-        @keyframes bubble { 0%{transform:translateY(10px) scale(0.6);opacity:0} 40%{opacity:0.9} 100%{transform:translateY(-20px) scale(1.1);opacity:0} }
-        .flask { cursor:pointer; animation: labDance 3s ease-in-out infinite; }
-        .eyes { transform-box:fill-box; transform-origin:center; animation: blink 3.6s ease-in-out infinite; }
-        .liq { animation: wave 2.2s ease-in-out infinite; }
-        .b1 { animation: bubble 2s ease-in infinite; }
-        .b2 { animation: bubble 2.6s ease-in 0.8s infinite; }
+        @keyframes popIn {{ 0%{{opacity:0;transform:scale(0.92) translateY(8px)}} 100%{{opacity:1;transform:scale(1) translateY(0)}} }}
+        @keyframes labJump {{ 0%,100%{{transform:translateY(0) rotate(-4deg)}} 50%{{transform:translateY(-8px) rotate(4deg)}} }}
+        @keyframes blink {{ 0%,90%,100%{{transform:scaleY(1)}} 95%{{transform:scaleY(0.1)}} }}
+        @keyframes wave {{ 0%,100%{{transform:translateX(-4px)}} 50%{{transform:translateX(4px)}} }}
+        @keyframes bubble {{ 0%{{transform:translateY(10px) scale(0.6);opacity:0}} 40%{{opacity:1}} 100%{{transform:translateY(-22px) scale(1.15);opacity:0}} }}
+        .flask-party {{ animation: labJump 1.4s ease-in-out infinite; flex-shrink:0; }}
+        .eyes {{ transform-box:fill-box; transform-origin:center; animation: blink 3.2s ease-in-out infinite; }}
+        .liq {{ animation: wave 1.6s ease-in-out infinite; }}
+        .b1 {{ animation: bubble 1.5s ease-in infinite; }}
+        .b2 {{ animation: bubble 2.0s ease-in 0.5s infinite; }}
       </style>
-      <div class="flask" onclick="nextTip()" title="Klik Si NanoLabu!">
-        <svg width="58" height="58" viewBox="0 0 88 88">
-          <defs><clipPath id="fc"><path d="M35 16 L53 16 L53 31 L69 60 C71 65 67 71 61 71 L27 71 C21 71 17 65 19 60 L35 31 Z"/></clipPath></defs>
-          <circle cx="38" cy="26" r="2.3" fill="#FB923C" class="b1"/>
-          <circle cx="48" cy="23" r="1.9" fill="#FBBF24" class="b2"/>
-          <g clip-path="url(#fc)">
+      <div class="flask-party">
+        <svg width="66" height="66" viewBox="0 0 88 88">
+          <defs><clipPath id="fc2"><path d="M35 16 L53 16 L53 31 L69 60 C71 65 67 71 61 71 L27 71 C21 71 17 65 19 60 L35 31 Z"/></clipPath></defs>
+          <circle cx="38" cy="24" r="2.6" fill="#DC2626" class="b1"/>
+          <circle cx="50" cy="21" r="2.2" fill="#F97316" class="b2"/>
+          <g clip-path="url(#fc2)">
             <g class="liq">
-              <rect x="8" y="42" width="72" height="36" fill="#F97316"/>
-              <path d="M8 42 Q 26 36, 44 42 T 80 42 L80 49 L8 49 Z" fill="#FB923C"/>
+              <rect x="8" y="42" width="72" height="36" fill="#EF4444"/>
+              <path d="M8 42 Q 26 36, 44 42 T 80 42 L80 49 L8 49 Z" fill="#F97316"/>
             </g>
           </g>
-          <path d="M35 16 L53 16 L53 31 L69 60 C71 65 67 71 61 71 L27 71 C21 71 17 65 19 60 L35 31 Z" fill="none" stroke="#EA580C" stroke-width="2.8"/>
-          <rect x="32" y="12" width="24" height="5" rx="2.5" fill="#EA580C"/>
+          <path d="M35 16 L53 16 L53 31 L69 60 C71 65 67 71 61 71 L27 71 C21 71 17 65 19 60 L35 31 Z" fill="none" stroke="#B91C1C" stroke-width="2.8"/>
+          <rect x="32" y="12" width="24" height="5" rx="2.5" fill="#B91C1C"/>
           <g class="eyes">
             <circle cx="37" cy="52" r="2.4" fill="#1C1917"/>
             <circle cx="51" cy="52" r="2.4" fill="#1C1917"/>
           </g>
-          <path d="M40.5 55.5 Q 44 59.5, 47.5 55.5" fill="none" stroke="#1C1917" stroke-width="2" stroke-linecap="round"/>
+          <path d="M39.5 55 Q 44 61, 48.5 55" fill="none" stroke="#1C1917" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
       </div>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:700;color:#EA580C;margin-bottom:2px;">Si NanoLabu · Klik labu untuk ganti tips!</div>
-        <div id="tipText" style="font-size:12px;color:#44403C;line-height:1.4;">Nanoemulsi &lt; 100 nm tampak jernih karena lebih kecil dari panjang gelombang cahaya tampak!</div>
+        <div style="font-size:15px;font-weight:700;color:#B91C1C;margin-bottom:3px;">{t_esc}</div>
+        <div style="font-size:13px;color:#7F1D1D;line-height:1.45;">{s_esc}</div>
       </div>
-      <script>
-        const tips = [
-          "Nanoemulsi < 100 nm tampak jernih karena lebih kecil dari panjang gelombang cahaya tampak!",
-          "Saat V_titran = 1/2 V_ekivalen, pH larutan asam lemah tepat sama dengan pKa!",
-          "Selalu bilas buret dengan sedikit titran standar sebelum titrasi agar konsentrasi tidak terencerkan.",
-          "Potensial zeta di atas |30 mV| menjaga nanopartikel pangan tidak menggumpal.",
-          "Uji-Q Dixon memastikan data pencilan diuji secara statistik sebelum ditolak."
-        ];
-        let i = 0;
-        function nextTip() {
-          i = (i + 1) % tips.length;
-          document.getElementById("tipText").innerText = tips[i];
-        }
-      </script>
     </div>
     """
-    components.html(html_code, height=96)
+    components.html(html_code, height=118)
 
 
 def render_flip_card(card: dict):
@@ -521,22 +513,22 @@ def render_flip_card(card: dict):
       .face {{
         grid-column:1; grid-row:1;
         backface-visibility:hidden; -webkit-backface-visibility:hidden;
-        background:#FFFFFF; border:1.5px solid #FED7AA; border-radius:18px;
+        background:#FFFFFF; border:1.5px solid #FECACA; border-radius:18px;
         padding:24px; min-height:290px; box-sizing:border-box;
         display:flex; flex-direction:column; justify-content:space-between;
-        box-shadow: 0 2px 10px rgba(234,88,12,0.06);
+        box-shadow: 0 2px 10px rgba(220,38,38,0.06);
       }}
       .front {{ transform: rotateY(0deg) translateZ(1px); }}
-      .back {{ transform: rotateY(180deg) translateZ(1px); border-color:#FB923C; border-width:2px; }}
-      .meta {{ font-size:12px; color:#78716C; }}
-      .meta span {{ color:#EA580C; font-weight:700; }}
-      .q-text {{ font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; color:#1C1917; line-height:1.35; margin:16px 0; }}
-      .hint-box {{ display:none; background:#FFFBEB; border:1px solid #FDE68A; padding:10px 12px; border-radius:10px; font-size:13px; color:#92400E; margin-top:8px; }}
-      .btn-hint {{ background:#FFF7ED; border:none; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; color:#C2410C; cursor:pointer; }}
-      .formula-box {{ background:#FFFBF6; border:1px solid #FED7AA; border-radius:12px; padding:10px 14px; margin:10px 0; }}
-      .formula-val {{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:#C2410C; font-weight:600; }}
+      .back {{ transform: rotateY(180deg) translateZ(1px); border-color:#EF4444; border-width:2px; }}
+      .meta {{ font-size:12px; color:#991B1B; }}
+      .meta span {{ color:#DC2626; font-weight:700; }}
+      .q-text {{ font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; color:#7F1D1D; line-height:1.35; margin:16px 0; }}
+      .hint-box {{ display:none; background:#FEF2F2; border:1px solid #FECACA; padding:10px 12px; border-radius:10px; font-size:13px; color:#991B1B; margin-top:8px; }}
+      .btn-hint {{ background:#FEF2F2; border:none; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; color:#B91C1C; cursor:pointer; }}
+      .formula-box {{ background:#FFF5F5; border:1px solid #FECACA; border-radius:12px; padding:10px 14px; margin:10px 0; }}
+      .formula-val {{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:#B91C1C; font-weight:600; }}
       .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }}
-      .mini {{ background:#FFF7ED; border-radius:10px; padding:10px; font-size:12px; color:#44403C; line-height:1.45; }}
+      .mini {{ background:#FFF5F5; border-radius:10px; padding:10px; font-size:12px; color:#7F1D1D; line-height:1.45; }}
       @media (max-width:600px) {{ .grid2 {{ grid-template-columns:1fr; }} }}
     </style>
     <div class="scene">
@@ -547,16 +539,16 @@ def render_flip_card(card: dict):
             <div class="q-text">{q}</div>
             <div id="hintBox" class="hint-box" onclick="event.stopPropagation()"><b>Petunjuk:</b> {h}</div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #FFEDD5;padding-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #FEE2E2;padding-top:12px;">
             <button class="btn-hint" onclick="event.stopPropagation(); const b=document.getElementById('hintBox'); b.style.display=(b.style.display==='block'?'none':'block');">💡 Intip Petunjuk</button>
-            <span style="font-size:12px;color:#EA580C;font-weight:600;">Klik kartu untuk membalik ↻</span>
+            <span style="font-size:12px;color:#DC2626;font-weight:600;">Klik kartu untuk membalik ↻</span>
           </div>
         </div>
         <div class="face back">
           <div class="meta"><span style="color:#059669;">Pembahasan Analitik</span> · {topic}</div>
-          <div style="font-size:14px;color:#1C1917;line-height:1.55;margin-top:8px;">{a}</div>
+          <div style="font-size:14px;color:#7F1D1D;line-height:1.55;margin-top:8px;">{a}</div>
           <div class="formula-box">
-            <div style="font-size:11px;color:#78716C;margin-bottom:3px;">Persamaan Kunci</div>
+            <div style="font-size:11px;color:#991B1B;margin-bottom:3px;">Persamaan Kunci</div>
             <div class="formula-val">{f}</div>
           </div>
           <div class="grid2">
@@ -571,25 +563,43 @@ def render_flip_card(card: dict):
 
 
 # ==============================================================================
-# HEADER & SIDEBAR PROGRES
+# SIDEBAR: TUJUAN APLIKASI & PILIHAN TOPIK
 # ==============================================================================
 all_cards = st.session_state.custom_cards + DEFAULT_FLASHCARDS
 mastered_count = sum(1 for c in all_cards if st.session_state.mastery.get(c["id"]) == "mastered")
 
 with st.sidebar:
-    st.markdown("### 🍊 Card & Calc")
+    st.markdown("### 🧪 Card & Calc analyt!cs")
     st.caption("Prodi Nanoteknologi Pangan · Kimia Analitik")
-    st.progress(mastered_count / len(all_cards) if all_cards else 0.0)
-    st.write(f"**{mastered_count} / {len(all_cards)}** kartu sudah dikuasai")
+    st.markdown(
+        "**Dasar & Tujuan Aplikasi:**\n"
+        "Membantu mahasiswa memahami konsep kimia analitik, perhitungan larutan, "
+        "titrasi volumetri, gravimetri, hingga statistika data lab secara interaktif."
+    )
     st.divider()
-    render_nanolabu_mascot()
-    st.divider()
-    if st.button("Reset Progres Belajar", use_container_width=True):
-        st.session_state.mastery = {}
-        st.rerun()
+    topic_choice = st.radio(
+        "🎯 Pilihan Topik Belajar",
+        options=["all"] + list(TOPIC_LABELS.keys()),
+        format_func=lambda k: "Semua Topik" if k == "all" else TOPIC_LABELS[k],
+        key="sidebar_topic",
+    )
 
-st.title("Card & Calc — Kimia Analitik Nanoteknologi Pangan")
-st.caption("Media pembelajaran interaktif dengan flashcard 3D, kalkulator laboratorium, simulator titrasi, kuis, dan tabel referensi.")
+# ==============================================================================
+# HEADER & BAR PROGRES + RESET DI ATAS (DI LUAR SIDEBAR)
+# ==============================================================================
+st.title("Card & Calc analyt!cs")
+st.caption("Media pembelajaran interaktif Kimia Analitik · Prodi Nanoteknologi Pangan dengan flashcard 3D, kalkulator lab, simulator titrasi, kuis, dan tabel referensi.")
+
+bar_prog, bar_reset = st.columns([3.5, 1.2])
+with bar_prog:
+    st.progress(mastered_count / len(all_cards) if all_cards else 0.0)
+    st.caption(f"Progres Belajar: **{mastered_count} / {len(all_cards)}** kartu sudah dikuasai")
+with bar_reset:
+    if st.button("🔄 Reset Progres Belajar", use_container_width=True):
+        st.session_state.mastery = {}
+        st.session_state.card_idx = 0
+        st.session_state.celebration = None
+        st.rerun()
 
 tab_fc, tab_calc, tab_quiz, tab_ref = st.tabs(
     ["🃏 Flashcard Konsep", "🧮 Kalkulator & Simulator Lab", "📝 Kuis Analitik", "📚 Referensi Lab"]
@@ -599,13 +609,10 @@ tab_fc, tab_calc, tab_quiz, tab_ref = st.tabs(
 # TAB 1: FLASHCARD INTERAKTIF
 # ==============================================================================
 with tab_fc:
-    col_f1, col_f2 = st.columns([2, 1])
+    col_f1, col_f2 = st.columns([1.4, 1.6])
     with col_f1:
-        topic_choice = st.selectbox(
-            "Filter Topik",
-            options=["all"] + list(TOPIC_LABELS.keys()),
-            format_func=lambda k: "Semua Topik" if k == "all" else TOPIC_LABELS[k],
-        )
+        active_topic_label = "Semua Topik" if topic_choice == "all" else TOPIC_LABELS[topic_choice]
+        st.markdown(f"**Topik Aktif (dari Sidebar):** `{active_topic_label}`")
     with col_f2:
         search_q = st.text_input("Cari istilah / rumus", placeholder="Contoh: kurkumin, pKa, Uji-Q...")
 
@@ -617,6 +624,10 @@ with tab_fc:
             or search_q.lower() in (c["question"] + c["answer"] + c["formula"]).lower()
         )
     ]
+
+    if st.session_state.celebration is not None:
+        c_title, c_sub = st.session_state.celebration
+        render_celebration_banner(c_title, c_sub)
 
     if not filtered_cards:
         st.info("Tidak ada kartu yang cocok dengan filter saat ini.")
@@ -631,25 +642,39 @@ with tab_fc:
         c1, c2, c3, c4, c5 = st.columns(5)
         with c1:
             if st.button("⬅️ Sebelumnya", use_container_width=True):
+                st.session_state.celebration = None
                 st.session_state.card_idx = (st.session_state.card_idx - 1) % len(filtered_cards)
                 st.rerun()
         with c2:
             if st.button("➡️ Berikutnya", use_container_width=True):
+                st.session_state.celebration = None
                 st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
                 st.rerun()
         with c3:
             if st.button("🔀 Acak", use_container_width=True):
+                st.session_state.celebration = None
                 st.session_state.card_idx = random.randint(0, len(filtered_cards) - 1)
                 st.rerun()
         with c4:
             if st.button("🟠 Perlu Ulang", use_container_width=True):
+                st.session_state.celebration = None
                 st.session_state.mastery[curr["id"]] = "learning"
                 st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
                 st.rerun()
         with c5:
             if st.button("✅ Sudah Paham", type="primary", use_container_width=True):
                 st.session_state.mastery[curr["id"]] = "mastered"
-                st.toast("Mantap! Kartu ditandai sudah paham.", icon="🎉")
+                new_mastered = sum(1 for c in all_cards if st.session_state.mastery.get(c["id"]) == "mastered")
+                if new_mastered == len(all_cards):
+                    st.session_state.celebration = (
+                        "🎉 Luar Biasa! Semua Flashcard Sudah Dikuasai!",
+                        f"Seluruh {len(all_cards)} kartu berhasil kamu taklukkan. Si NanoLabu ikut merayakan keberhasilanmu!",
+                    )
+                else:
+                    st.session_state.celebration = (
+                        "✨ Kartu Sudah Dikuasai!",
+                        f"Progresmu meningkat menjadi {new_mastered} dari {len(all_cards)} kartu. Lanjutkan ke kartu berikutnya!",
+                    )
                 st.session_state.card_idx = (st.session_state.card_idx + 1) % len(filtered_cards)
                 st.rerun()
 
@@ -814,8 +839,6 @@ with tab_calc:
             vols = sorted(set(list(np.linspace(0, max_vb, 90)) + list(np.linspace(max(0, v_eq - 2), min(max_vb, v_eq + 2), 40))))
             phs = [calc_titration_ph(t_mode, t_ca, t_va, t_cb, v, t_pka) for v in vols]
             cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
-            phs = [calc_titration_ph(t_mode, t_ca, t_va, t_cb, v, t_pka) for v in vols]
-            cur_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_b, t_pka)
             eq_ph = calc_titration_ph(t_mode, t_ca, t_va, t_cb, v_eq, t_pka)
 
             c1, c2, c3 = st.columns(3)
@@ -900,7 +923,11 @@ with tab_quiz:
     q_idx = st.session_state.quiz_idx
     if q_idx >= len(QUIZ_QUESTIONS):
         pct = round((st.session_state.quiz_score / len(QUIZ_QUESTIONS)) * 100)
-        st.success(f"🎉 Evaluasi Selesai! Skor Akhir Anda: **{pct}%** ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar)")
+        st.balloons()
+        render_celebration_banner(
+            "🎉 Kuis Analitik Selesai Dikuasai!",
+            f"Skor akhir Anda: {pct}% ({st.session_state.quiz_score}/{len(QUIZ_QUESTIONS)} benar). Si NanoLabu bangga dengan hasil belajarmu!",
+        )
         if st.button("Ulangi Kuis", type="primary"):
             st.session_state.quiz_idx = 0
             st.session_state.quiz_score = 0
