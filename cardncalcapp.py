@@ -1107,4 +1107,4 @@ with tab_ref:
 
     st.subheader("Tabel Trayek pH Indikator Asam-Basa")
     st.table(pd.DataFrame(INDICATOR_DATA)[["Indikator", "Trayek pH", "Warna Asam", "Warna Basa"]])
-    )
+    
