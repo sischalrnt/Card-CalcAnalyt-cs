@@ -627,6 +627,7 @@ def render_celebration_banner(title_txt: str, subtitle_txt: str):
     """
     components.html(html_code, height=118)
 
+
 def render_flip_card(card: dict):
     """Render kartu Flashcard 3D flip mulus di dalam Streamlit."""
     q = html.escape(card["question"])
