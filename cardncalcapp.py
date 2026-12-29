@@ -1,9 +1,3 @@
-[theme]
-base = "light"
-primaryColor = "#DC2626"
-backgroundColor = "#FFFBF6"
-secondaryBackgroundColor = "#FFF5F5"
-textColor = "#000000"
 import html
 import math
 import random
