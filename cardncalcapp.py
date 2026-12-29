@@ -1,3 +1,9 @@
+[theme]
+base = "light"
+primaryColor = "#DC2626"
+backgroundColor = "#FFFBF6"
+secondaryBackgroundColor = "#FFF5F5"
+textColor = "#000000"
 import html
 import math
 import random
@@ -24,14 +30,14 @@ THEME_CSS = """
 
 html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    color: #991B1B;
+    color: #000000;
 }
 
 .stApp,
 [data-testid="stAppViewContainer"],
 [data-testid="stMain"] {
     background-color: #FFFBF6 !important;
-    color: #991B1B !important;
+    color: #000000 !important;
 }
 
 /* Header bar paling atas agar putih bersih (bukan hitam di dark mode) */
@@ -46,38 +52,44 @@ header[data-testid="stHeader"] svg,
 header[data-testid="stHeader"] button,
 div[data-testid="stSidebarCollapsedControl"] button,
 div[data-testid="stSidebarCollapsedControl"] svg {
-    color: #B91C1C !important;
-    fill: #B91C1C !important;
+    color: #000000 !important;
+    fill: #000000 !important;
     background-color: #FFFFFF !important;
 }
 
-/* Pastikan seluruh teks utama, paragraf, label, dan caption tidak berwarna abu-abu */
+/* Pastikan seluruh teks utama, paragraf, label, dan caption berwarna hitam */
 .stApp p,
 .stApp li,
 .stApp label,
+.stApp strong,
+.stApp em,
+.stApp small,
+.stApp a,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] span,
 [data-testid="stCaptionContainer"],
 [data-testid="stCaptionContainer"] p,
 [data-testid="stWidgetLabel"] p,
+[data-testid="stSlider"] div,
 .stRadio label p,
 .stSelectbox label p,
 .stTextInput label p,
 .stNumberInput label p,
 .stTextArea label p,
 .stSlider label p {
-    color: #991B1B !important;
+    color: #000000 !important;
 }
 
-h1, h2, h3,
+h1, h2, h3, h4,
 [data-testid="stHeadingWithActionElements"] h1,
 [data-testid="stHeadingWithActionElements"] h2,
 [data-testid="stHeadingWithActionElements"] h3 {
     font-family: 'Bricolage Grotesque', sans-serif !important;
-    color: #B91C1C !important;
+    color: #000000 !important;
 }
 
-/* Kotak rumus / hasil perhitungan (st.code) berlatar putih bersih dan font merah */
+/* Kotak rumus / hasil perhitungan (st.code) berlatar putih bersih dan font hitam */
 div[data-testid="stCode"],
 div[data-testid="stCode"] > div,
 div[data-testid="stCode"] pre,
@@ -86,7 +98,7 @@ div[data-testid="stCode"] span,
 pre, code, .mono-val {
     font-family: 'IBM Plex Mono', monospace !important;
     background-color: #FFFFFF !important;
-    color: #B91C1C !important;
+    color: #000000 !important;
 }
 
 div[data-testid="stCode"] {
@@ -97,18 +109,19 @@ div[data-testid="stCode"] {
 
 div[data-testid="stCode"] button {
     background-color: #FFF5F5 !important;
-    color: #B91C1C !important;
+    color: #000000 !important;
 }
 
-/* Input, dropdown, dan tombol - / + angka berlatar putih + teks merah */
+/* Input, dropdown, dan tombol - / + angka berlatar putih + teks hitam */
 input, textarea,
 div[data-baseweb="input"],
 div[data-baseweb="input"] > div,
 div[data-baseweb="base-input"],
 div[data-baseweb="textarea"],
-div[data-baseweb="select"] > div {
+div[data-baseweb="select"] > div,
+div[data-baseweb="select"] span {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
     border-color: #FECACA !important;
 }
 
@@ -117,7 +130,7 @@ button[data-testid="stNumberInputStepDown"],
 button[data-testid="stNumberInputStepUp"],
 div[data-baseweb="input"] button {
     background-color: #FFFFFF !important;
-    color: #B91C1C !important;
+    color: #000000 !important;
     border-left: 1px solid #FECACA !important;
 }
 
@@ -125,13 +138,13 @@ div[data-testid="stNumberInput"] button:hover,
 button[data-testid="stNumberInputStepDown"]:hover,
 button[data-testid="stNumberInputStepUp"]:hover {
     background-color: #FEF2F2 !important;
-    color: #DC2626 !important;
+    color: #000000 !important;
 }
 
 div[data-testid="stNumberInput"] button svg,
 div[data-baseweb="select"] svg {
-    fill: #B91C1C !important;
-    color: #B91C1C !important;
+    fill: #000000 !important;
+    color: #000000 !important;
 }
 
 /* Menu daftar dropdown Selectbox tetap putih bersih */
@@ -140,21 +153,21 @@ div[data-baseweb="popover"] > div,
 ul[role="listbox"],
 li[role="option"] {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
 }
 
 li[role="option"]:hover,
 li[aria-selected="true"] {
     background-color: #FEF2F2 !important;
-    color: #DC2626 !important;
+    color: #000000 !important;
 }
 
-/* Kotak notifikasi st.success / st.info / st.warning / st.error jadi putih + font merah (tidak hijau tua/hitam) */
+/* Kotak notifikasi st.success / st.info / st.warning / st.error jadi putih + font hitam */
 div[data-testid="stAlert"],
 div[data-testid="stAlert"] > div,
 div[data-testid="stNotification"] {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
     border: 1.5px solid #FECACA !important;
     border-radius: 14px !important;
 }
@@ -163,43 +176,44 @@ div[data-testid="stAlert"] p,
 div[data-testid="stAlert"] code,
 div[data-testid="stAlert"] strong,
 div[data-testid="stAlert"] span {
-    color: #991B1B !important;
+    color: #000000 !important;
     background-color: transparent !important;
 }
 
 div[data-testid="stAlert"] svg {
-    fill: #DC2626 !important;
-    color: #DC2626 !important;
+    fill: #000000 !important;
+    color: #000000 !important;
 }
 
 /* Expander & Form berlatar putih bersih */
 div[data-testid="stExpander"],
 div[data-testid="stExpander"] details,
 div[data-testid="stExpander"] summary,
+div[data-testid="stExpander"] summary p,
 div[data-testid="stForm"] {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
     border-color: #FECACA !important;
     border-radius: 14px !important;
 }
 
 div[data-testid="stExpander"] summary svg {
-    fill: #B91C1C !important;
-    color: #B91C1C !important;
+    fill: #000000 !important;
+    color: #000000 !important;
 }
 
-/* Tabel Referensi Lab berlatar putih bersih + teks merah */
+/* Tabel Referensi Lab berlatar putih bersih + teks hitam */
 div[data-testid="stTable"],
 div[data-testid="stTable"] table,
 div[data-testid="stTable"] td {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
     border-color: #FECACA !important;
 }
 
 div[data-testid="stTable"] th {
     background-color: #FFF5F5 !important;
-    color: #B91C1C !important;
+    color: #000000 !important;
     border-color: #FECACA !important;
     font-weight: 700 !important;
 }
@@ -209,7 +223,7 @@ div[data-testid="stTable"] tbody th {
     display: none !important;
 }
 
-/* Tombol utama bernuansa merah serasi */
+/* Tombol utama bernuansa merah serasi (teks putih agar tetap terbaca) */
 div.stButton > button[kind="primary"],
 div[data-testid="stFormSubmitButton"] > button {
     background-color: #DC2626 !important;
@@ -221,7 +235,9 @@ div[data-testid="stFormSubmitButton"] > button {
 }
 
 div.stButton > button[kind="primary"] p,
-div[data-testid="stFormSubmitButton"] > button p {
+div.stButton > button[kind="primary"] span,
+div[data-testid="stFormSubmitButton"] > button p,
+div[data-testid="stFormSubmitButton"] > button span {
     color: #FFFFFF !important;
 }
 
@@ -236,12 +252,17 @@ div.stButton > button[kind="secondary"] {
     border-radius: 12px;
     border-color: #FECACA !important;
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
+}
+
+div.stButton > button[kind="secondary"] p,
+div.stButton > button[kind="secondary"] span {
+    color: #000000 !important;
 }
 
 div.stButton > button[kind="secondary"]:hover {
     border-color: #DC2626 !important;
-    color: #DC2626 !important;
+    color: #000000 !important;
     background-color: #FEF2F2 !important;
 }
 
@@ -254,28 +275,29 @@ div[data-testid="stMetric"] {
 }
 
 div[data-testid="stMetricLabel"] p {
-    color: #B91C1C !important;
+    color: #000000 !important;
     font-weight: 600 !important;
 }
 
-div[data-testid="stMetricValue"] {
+div[data-testid="stMetricValue"],
+div[data-testid="stMetricValue"] div {
     font-family: 'IBM Plex Mono', monospace;
-    color: #DC2626 !important;
+    color: #000000 !important;
 }
 
-/* Tab bar merah */
+/* Tab bar dengan font hitam & garis aktif merah */
 button[data-baseweb="tab"] p {
-    color: #991B1B !important;
+    color: #000000 !important;
 }
 
 button[data-baseweb="tab"][aria-selected="true"],
 button[data-baseweb="tab"][aria-selected="true"] p {
-    color: #DC2626 !important;
+    color: #000000 !important;
     border-bottom-color: #DC2626 !important;
     font-weight: 700 !important;
 }
 
-/* Sidebar hangat dengan teks merah serasi */
+/* Sidebar hangat dengan teks hitam */
 section[data-testid="stSidebar"],
 section[data-testid="stSidebar"] > div {
     background-color: #FFF5F5 !important;
@@ -284,18 +306,19 @@ section[data-testid="stSidebar"] > div {
 
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] label,
 section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3 {
-    color: #991B1B !important;
+    color: #000000 !important;
 }
 
-/* Pop-up Dialog & Toast berlatar putih bersih + teks merah */
+/* Pop-up Dialog & Toast berlatar putih bersih + teks hitam */
 div[data-testid="stDialog"] div[role="dialog"],
 div[data-testid="stDialog"] div[role="dialog"] > div,
 div[role="dialog"] {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
     border: 2px solid #FECACA !important;
     border-radius: 18px !important;
 }
@@ -305,26 +328,33 @@ div[data-testid="stDialog"] span,
 div[data-testid="stDialog"] h1,
 div[data-testid="stDialog"] h2,
 div[data-testid="stDialog"] h3,
-div[data-testid="stDialog"] li {
-    color: #991B1B !important;
+div[data-testid="stDialog"] li,
+div[data-testid="stDialog"] strong,
+div[data-testid="stDialog"] code {
+    color: #000000 !important;
+}
+
+div[data-testid="stDialog"] button[kind="primary"] p,
+div[data-testid="stDialog"] button[kind="primary"] span {
+    color: #FFFFFF !important;
 }
 
 div[data-testid="stDialog"] button[aria-label="Close"] svg {
-    fill: #B91C1C !important;
-    color: #B91C1C !important;
+    fill: #000000 !important;
+    color: #000000 !important;
 }
 
 div[data-testid="stToast"],
 div[data-testid="stToast"] > div {
     background-color: #FFFFFF !important;
-    color: #991B1B !important;
+    color: #000000 !important;
     border: 1.5px solid #FCA5A5 !important;
     border-radius: 14px !important;
-    box-shadow: 0 6px 20px rgba(185, 28, 28, 0.14) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
 }
 
 div[data-testid="stToast"] p {
-    color: #991B1B !important;
+    color: #000000 !important;
 }
 </style>
 """
@@ -560,6 +590,8 @@ INDICATOR_DATA = [
     {"Indikator": "Bromtimol Biru", "Trayek pH": "6.0 – 7.6", "Warna Asam": "Kuning", "Warna Basa": "Biru", "low": 6.0, "high": 7.6, "acid_hex": "#EAB308", "base_hex": "#0284C7"},
     {"Indikator": "Fenolftalein (PP)", "Trayek pH": "8.2 – 10.0", "Warna Asam": "Tak Berwarna", "Warna Basa": "Magenta", "low": 8.2, "high": 10.0, "acid_hex": "#E7E5E4", "base_hex": "#DB2777"},
 ]
+
+
 # ==============================================================================
 # INISIALISASI SESSION STATE
 # ==============================================================================
@@ -585,8 +617,7 @@ if "pending_toast" not in st.session_state:
     st.session_state.pending_toast = None
 if "quiz_popup_shown" not in st.session_state:
     st.session_state.quiz_popup_shown = False
-
-# ==============================================================================
+    # ==============================================================================
 # FUNGSI PERHITUNGAN KIMIA ANALITIK
 # ==============================================================================
 def calc_titration_ph(mode: str, ca: float, va: float, cb: float, vb: float, pka: float) -> float:
@@ -659,8 +690,8 @@ def render_celebration_banner(title_txt: str, subtitle_txt: str):
         </svg>
       </div>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:15px;font-weight:700;color:#B91C1C;margin-bottom:3px;">{t_esc}</div>
-        <div style="font-size:13px;color:#7F1D1D;line-height:1.45;">{s_esc}</div>
+        <div style="font-size:15px;font-weight:700;color:#000000;margin-bottom:3px;">{t_esc}</div>
+        <div style="font-size:13px;color:#000000;line-height:1.45;">{s_esc}</div>
       </div>
     </div>
     """
@@ -700,16 +731,16 @@ def render_flip_card(card: dict):
       }}
       .front {{ transform: rotateY(0deg) translateZ(1px); }}
       .back {{ transform: rotateY(180deg) translateZ(1px); border-color:#EF4444; border-width:2px; }}
-      .meta {{ font-size:12px; color:#991B1B; }}
-      .meta span {{ color:#DC2626; font-weight:700; }}
-      .q-text {{ font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; color:#7F1D1D; line-height:1.35; margin:16px 0; }}
-      .ans-text {{ font-size:14px; color:#7F1D1D; line-height:1.5; margin-top:8px; }}
-      .hint-box {{ display:none; background:#FEF2F2; border:1px solid #FECACA; padding:10px 12px; border-radius:10px; font-size:13px; color:#991B1B; margin-top:8px; }}
-      .btn-hint {{ background:#FEF2F2; border:none; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; color:#B91C1C; cursor:pointer; }}
+      .meta {{ font-size:12px; color:#000000; }}
+      .meta span {{ color:#000000; font-weight:700; }}
+      .q-text {{ font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; color:#000000; line-height:1.35; margin:16px 0; }}
+      .ans-text {{ font-size:14px; color:#000000; line-height:1.5; margin-top:8px; }}
+      .hint-box {{ display:none; background:#FEF2F2; border:1px solid #FECACA; padding:10px 12px; border-radius:10px; font-size:13px; color:#000000; margin-top:8px; }}
+      .btn-hint {{ background:#FEF2F2; border:none; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; color:#000000; cursor:pointer; }}
       .formula-box {{ background:#FFF5F5; border:1px solid #FECACA; border-radius:12px; padding:10px 14px; margin:10px 0; }}
-      .formula-val {{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:#B91C1C; font-weight:600; }}
+      .formula-val {{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:#000000; font-weight:600; }}
       .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }}
-      .mini {{ background:#FFF5F5; border-radius:10px; padding:10px; font-size:12px; color:#7F1D1D; line-height:1.45; }}
+      .mini {{ background:#FFF5F5; border-radius:10px; padding:10px; font-size:12px; color:#000000; line-height:1.45; }}
       @media (max-width:600px) {{ .grid2 {{ grid-template-columns:1fr; }} .face {{ padding:16px; }} }}
     </style>
     <div class="scene">
@@ -722,14 +753,14 @@ def render_flip_card(card: dict):
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #FEE2E2;padding-top:12px;">
             <button class="btn-hint" onclick="event.stopPropagation(); const b=document.getElementById('hintBox'); b.style.display=(b.style.display==='block'?'none':'block');">💡 Intip Petunjuk</button>
-            <span style="font-size:12px;color:#DC2626;font-weight:600;">Klik kartu untuk membalik ↻</span>
+            <span style="font-size:12px;color:#000000;font-weight:600;">Klik kartu untuk membalik ↻</span>
           </div>
         </div>
         <div class="face back">
-          <div class="meta"><span style="color:#059669;">Pembahasan Analitik</span> · {topic}</div>
+          <div class="meta"><span style="color:#000000;">Pembahasan Analitik</span> · {topic}</div>
           <div class="ans-text">{a}</div>
           <div class="formula-box">
-            <div style="font-size:11px;color:#991B1B;margin-bottom:3px;">Persamaan Kunci</div>
+            <div style="font-size:11px;color:#000000;margin-bottom:3px;">Persamaan Kunci</div>
             <div class="formula-val">{f}</div>
           </div>
           <div class="grid2">
@@ -1101,7 +1132,7 @@ with tab_calc:
                 margin=dict(t=40, b=10, l=20, r=20),
                 paper_bgcolor="#FFFFFF",
                 plot_bgcolor="#FFFFFF",
-                font=dict(color="#991B1B"),
+                font=dict(color="#000000"),
             )
             st.plotly_chart(fig_ph, use_container_width=True)
 
@@ -1146,7 +1177,7 @@ with tab_calc:
             fig.update_layout(
                 xaxis_title="Volume Titran (mL)", yaxis_title="pH", yaxis_range=[0, 14],
                 height=350, margin=dict(t=20, b=30, l=40, r=20),
-                paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF", font=dict(color="#991B1B"),
+                paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF", font=dict(color="#000000"),
             )
             st.plotly_chart(fig, use_container_width=True)
 
